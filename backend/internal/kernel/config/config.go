@@ -13,10 +13,14 @@ type Config struct {
 	DatabaseURL    string
 	Port           string
 	FrontendOrigin string
+	JWTSecret      string
 }
 
 // ErrMissingDatabaseURL เกิดเมื่อยังไม่ได้ใส่ DATABASE_URL ใน .env
 var ErrMissingDatabaseURL = errors.New("ไม่พบ DATABASE_URL: ไฟล์ .env ไม่ครบ หรือยังไม่ได้สร้าง ให้คัดลอก .env.example เป็น .env ที่โฟลเดอร์บนสุดของโปรเจกต์ แล้วใส่ connection string แบบ Session pooler จาก Supabase")
+
+// ErrMissingJWTSecret เกิดเมื่อยังไม่ได้ใส่ JWT_SECRET ใน .env
+var ErrMissingJWTSecret = errors.New("ไม่พบ JWT_SECRET: ไฟล์ .env ไม่ครบ ให้เปิด .env.example ดูบรรทัด JWT_SECRET แล้วเพิ่มลงใน .env เป็นข้อความสุ่มยาวอย่างน้อย 32 ตัวอักษร")
 
 // Load อ่าน .env ที่โฟลเดอร์บนสุด (../.env) ก่อน แล้วค่อยอ่าน .env ในโฟลเดอร์ปัจจุบัน
 // ไฟล์ไหนไม่มีก็ข้ามไป ค่าที่ตั้งไว้ใน environment อยู่แล้วจะไม่ถูกทับ
@@ -28,6 +32,7 @@ func Load() Config {
 		DatabaseURL:    os.Getenv("DATABASE_URL"),
 		Port:           getenv("PORT", "8080"),
 		FrontendOrigin: getenv("FRONTEND_ORIGIN", "http://localhost:3000"),
+		JWTSecret:      os.Getenv("JWT_SECRET"),
 	}
 }
 
@@ -35,6 +40,9 @@ func Load() Config {
 func (c Config) Validate() error {
 	if c.DatabaseURL == "" {
 		return ErrMissingDatabaseURL
+	}
+	if c.JWTSecret == "" {
+		return ErrMissingJWTSecret
 	}
 	return nil
 }

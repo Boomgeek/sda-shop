@@ -1,0 +1,11 @@
+package domain
+
+import "errors"
+
+// error กลางที่ storage ใช้บอก service ว่าเกิดอะไรขึ้น โดย service ไม่ต้องรู้จัก pgx
+var (
+	// ErrNotFound ไม่พบข้อมูลที่หา
+	ErrNotFound = errors.New("not found")
+	// ErrAlreadyExists ข้อมูลซ้ำกับที่มีอยู่แล้ว (ชน UNIQUE)
+	ErrAlreadyExists = errors.New("already exists")
+)

@@ -1,0 +1,81 @@
+package service
+
+import (
+	"context"
+	"errors"
+	"testing"
+
+	"github.com/superdev-tech/sda-shop/backend/internal/kernel/domain"
+)
+
+// fakeUsers เก็บผู้ใช้ไว้ใน map แทนตาราง users
+type fakeUsers struct {
+	byEmail map[string]domain.User
+}
+
+func newFakeUsers() *fakeUsers { return &fakeUsers{byEmail: map[string]domain.User{}} }
+
+func (f *fakeUsers) Create(_ context.Context, u domain.User) (domain.User, error) {
+	if _, ok := f.byEmail[u.Email]; ok {
+		return domain.User{}, domain.ErrAlreadyExists
+	}
+	u.ID = int64(len(f.byEmail) + 1)
+	f.byEmail[u.Email] = u
+	return u, nil
+}
+
+func (f *fakeUsers) FindByEmail(_ context.Context, email string) (domain.User, error) {
+	if u, ok := f.byEmail[email]; ok {
+		return u, nil
+	}
+	return domain.User{}, domain.ErrNotFound
+}
+
+func (f *fakeUsers) FindByID(_ context.Context, id int64) (domain.User, error) {
+	for _, u := range f.byEmail {
+		if u.ID == id {
+			return u, nil
+		}
+	}
+	return domain.User{}, domain.ErrNotFound
+}
+
+type fakeTokens struct{}
+
+func (fakeTokens) Issue(int64, string) (string, error) { return "token-123", nil }
+
+func TestAuthService_RegisterThenLogin(t *testing.T) {
+	ctx := context.Background()
+	svc := NewAuthService(newFakeUsers(), fakeTokens{})
+
+	user, err := svc.Register(ctx, "สมชาย ใจดี", "Somchai@Example.com ", "password1234")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if user.Email != "somchai@example.com" || user.Role != domain.RoleCustomer {
+		t.Fatalf("unexpected user %+v", user)
+	}
+	if user.PasswordHash == "password1234" {
+		t.Fatal("password must be hashed")
+	}
+
+	if _, err := svc.Register(ctx, "ซ้ำ", "somchai@example.com", "password1234"); !errors.Is(err, ErrEmailTaken) {
+		t.Fatalf("want ErrEmailTaken, got %v", err)
+	}
+
+	token, got, err := svc.Login(ctx, "somchai@example.com", "password1234")
+	if err != nil || token != "token-123" || got.ID != user.ID {
+		t.Fatalf("login failed: %q %+v %v", token, got, err)
+	}
+
+	if _, _, err := svc.Login(ctx, "somchai@example.com", "wrong-password"); !errors.Is(err, ErrInvalidCredentials) {
+		t.Fatalf("wrong password: want ErrInvalidCredentials, got %v", err)
+	}
+	if _, _, err := svc.Login(ctx, "nobody@example.com", "password1234"); !errors.Is(err, ErrInvalidCredentials) {
+		t.Fatalf("unknown email: want ErrInvalidCredentials, got %v", err)
+	}
+
+	if _, err := svc.Me(ctx, 999); !errors.Is(err, ErrUserNotFound) {
+		t.Fatalf("want ErrUserNotFound, got %v", err)
+	}
+}

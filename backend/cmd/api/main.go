@@ -10,9 +10,13 @@ import (
 	"os/signal"
 	"syscall"
 
-	"github.com/superdev-tech/sda-shop/backend/internal/config"
-	"github.com/superdev-tech/sda-shop/backend/internal/database"
-	"github.com/superdev-tech/sda-shop/backend/internal/httpserver"
+	"github.com/superdev-tech/sda-shop/backend/internal/handler"
+	"github.com/superdev-tech/sda-shop/backend/internal/kernel/auth"
+	"github.com/superdev-tech/sda-shop/backend/internal/kernel/config"
+	"github.com/superdev-tech/sda-shop/backend/internal/kernel/database"
+	"github.com/superdev-tech/sda-shop/backend/internal/router"
+	"github.com/superdev-tech/sda-shop/backend/internal/service"
+	"github.com/superdev-tech/sda-shop/backend/internal/storage"
 )
 
 func main() {
@@ -37,7 +41,22 @@ func run() error {
 	}
 	defer pool.Close()
 
-	app := httpserver.New(cfg.FrontendOrigin, pool)
+	// ประกอบจากในออกนอก: kernel → storage → service → handler → router
+	tokens := auth.NewTokenMaker(cfg.JWTSecret)
+
+	settingStore := storage.NewSettingStorage(pool)
+	userStore := storage.NewUserStorage(pool)
+	orderStore := storage.NewOrderStorage(pool)
+
+	healthSvc := service.NewHealthService(settingStore)
+	authSvc := service.NewAuthService(userStore, tokens)
+	orderSvc := service.NewOrderService(orderStore)
+
+	app := router.New(cfg.FrontendOrigin, router.Handlers{
+		Health: handler.NewHealthHandler(healthSvc),
+		Auth:   handler.NewAuthHandler(authSvc),
+		Order:  handler.NewOrderHandler(orderSvc),
+	}, tokens)
 
 	go func() {
 		<-ctx.Done()

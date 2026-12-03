@@ -16,8 +16,8 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/superdev-tech/sda-shop/backend/internal/config"
-	"github.com/superdev-tech/sda-shop/backend/internal/database"
+	"github.com/superdev-tech/sda-shop/backend/internal/kernel/config"
+	"github.com/superdev-tech/sda-shop/backend/internal/kernel/database"
 )
 
 func main() {

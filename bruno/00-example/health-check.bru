@@ -13,16 +13,19 @@ get {
 assert {
   res.status: eq 200
   res.body.status: eq ok
+  res.body.app_version: isString
 }
 
 docs {
   ## GET /healthz
 
   เช็กว่า backend เปิดอยู่ และต่อฐานข้อมูลบน Supabase ได้
+  (อ่าน `app_version` จากตาราง `app_settings` ถ้าอ่านได้แปลว่าฐานข้อมูลยังต่อได้)
 
-  ผลที่ควรได้: `200` และ `{"status":"ok"}`
+  ผลที่ควรได้: `200` และ `{"status":"ok","app_version":"1.0.0"}`
 
   ถ้าได้ `503` และ `{"status":"error","database":"down"}` ให้เช็ก `DATABASE_URL` ในไฟล์ `.env`
+  และเช็กว่ารัน `make db-migrate` แล้ว (ตาราง `app_settings` มาจาก `002_app_settings.sql`)
 
   ถ้าขึ้น connection refused แปลว่ายังไม่ได้รัน `make dev`
 }

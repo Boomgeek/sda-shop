@@ -83,6 +83,7 @@ make setup
 2. กดปุ่ม **Connect** ด้านบนของโปรเจกต์ หน้าต่างจะเปิดมาที่ Direct connection ให้เปลี่ยน **Connection Method** เป็น **Session pooler** ส่วน **Type** ใช้ `URI` แล้วคัดลอก connection string
    (host ลงท้าย `pooler.supabase.com`, port `5432`, username เป็น `postgres.<รหัสโปรเจกต์>` — แบบ Direct connection ใช้ได้แค่ IPv6 เน็ตบ้านหลายที่จะต่อไม่ติด)
 3. คัดลอก `.env.example` เป็น `.env` แล้ววางค่าลงใน `DATABASE_URL` อย่าลืมเปลี่ยน `[YOUR-DATABASE-PASSWORD]` เป็นรหัสผ่านจริง
+4. (ตั้งแต่โมดูล 4) ใส่ `JWT_SECRET` เป็นข้อความสุ่มยาวอย่างน้อย 32 ตัวอักษร ใช้เซ็น token ตอน login สุ่มได้ด้วย `openssl rand -hex 32`
 
 ```bash
 cp .env.example .env      # Windows: copy .env.example .env
@@ -96,7 +97,8 @@ cp .env.example .env      # Windows: copy .env.example .env
 make db-migrate
 ```
 
-เปิด Table Editor ใน Supabase จะเห็น 7 ตาราง `products` `categories` `users` มีข้อมูลตัวอย่าง (admin 1 คน) ส่วน `cart_items` `orders` `order_items` ยังว่าง ซึ่งเป็นเรื่องปกติ
+เปิด Table Editor ใน Supabase จะเห็นตาราง `products` `categories` `users` มีข้อมูลตัวอย่าง (admin 1 คน) ส่วน `cart_items` `orders` `order_items` ยังว่าง ซึ่งเป็นเรื่องปกติ
+(`app_settings` มาจาก migration `002` ในโมดูล 4 ถ้า pull โค้ดใหม่มาให้รัน `make db-migrate` อีกครั้ง ไฟล์ที่รันไปแล้วจะถูกข้าม)
 
 ### 6. รันทั้งระบบ
 
@@ -105,7 +107,7 @@ make dev
 ```
 
 - หน้าเว็บ: http://localhost:3000
-- backend: http://localhost:8080/healthz ต้องตอบ `{"status":"ok"}` (เส้นนี้เช็กการต่อฐานข้อมูลด้วย ถ้าต่อไม่ได้จะตอบ 503)
+- backend: http://localhost:8080/healthz ต้องตอบ `{"status":"ok","app_version":"1.0.0"}` (เส้นนี้เช็กการต่อฐานข้อมูลด้วย ถ้าต่อไม่ได้จะตอบ 503)
 - Bruno: เปิดแถบ Bruno ใน VS Code เลือก environment `local` แล้วกด Send ในโฟลเดอร์ `00 · ตัวอย่าง`
 
 **หน้าเว็บจะขึ้น แต่ยังไม่มีสินค้า** — ตั้งใจให้เป็นแบบนี้
@@ -117,6 +119,7 @@ make dev
 | อาการ | วิธีแก้ |
 |---|---|
 | `ไม่พบ DATABASE_URL` | ยังไม่ได้สร้าง `.env` หรือใส่ค่าไม่ครบ |
+| `ไม่พบ JWT_SECRET` | `.env` ที่สร้างไว้ก่อนโมดูล 4 ยังไม่มีบรรทัดนี้ คัดลอกจาก `.env.example` แล้วเปลี่ยนเป็นค่าสุ่ม |
 | `network is unreachable` / timeout | ใช้ connection string แบบ Session pooler |
 | `password authentication failed` | เปลี่ยน `[YOUR-DATABASE-PASSWORD]` เป็นรหัสผ่านจริง |
 | `address already in use` | มีโปรแกรมอื่นใช้ port 3000 หรือ 8080 อยู่ ปิดโปรแกรมนั้น หรือเปลี่ยน `PORT` ใน `.env` |

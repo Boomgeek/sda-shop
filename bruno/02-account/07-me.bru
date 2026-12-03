@@ -32,5 +32,6 @@ docs {
 
   - ไม่มี token หรือ token หมดอายุ → `401` `unauthorized`
 
-  ตอนนี้ backend ยังไม่มีเส้นนี้ จึงได้ `404` และ assert ด้านบนไม่ผ่าน เป็นเรื่องปกติ เราจะเขียนให้ผ่านในโมดูล 5
+  เขียนแล้วในโมดูล 4: middleware `RequireAuth` ใน `router/middleware.go` ตรวจ token ก่อนถึง handler
+  ต้องกด **06 · เข้าสู่ระบบ** ก่อน เพื่อให้มี `{{token}}`
 }

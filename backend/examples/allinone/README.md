@@ -19,9 +19,9 @@ cd backend && go run ./examples/allinone
 | ใน main.go | ในโค้ดที่แบ่งชั้น อยู่ที่ |
 |---|---|
 | อ่าน `.env` และต่อฐานข้อมูล | `cmd/api/main.go` + `kernel/config` + `kernel/database` |
-| 1–2 อ่าน body และตรวจ input | `handler/auth_handler.go` |
-| 3 SQL ค้นผู้ใช้ และแปลง `pgx.ErrNoRows` | `storage/user_storage.go` |
-| 4 เทียบรหัสผ่าน | `service/auth_service.go` ใช้ `kernel/auth/password.go` |
+| 1–2 อ่าน body และตรวจ input | `handler/auth.go` |
+| 3 SQL ค้นผู้ใช้ และแปลง `pgx.ErrNoRows` | `storage/user.go` |
+| 4 เทียบรหัสผ่าน | `service/auth.go` ใช้ `kernel/auth/password.go` |
 | 5 ออก JWT และอ่าน `JWT_SECRET` | `kernel/auth/token.go` ได้ secret ผ่าน `NewTokenMaker` |
 | 6 จัดรูป error และตอบ JSON | `handler/response.go` (`WriteError`) |
 
@@ -33,10 +33,10 @@ cd backend && go run ./examples/allinone
 2. **ทดสอบไม่ได้ถ้าไม่มีฐานข้อมูลจริง**
    `db` เป็นตัวแปร global และ handler เรียกมันตรง ๆ
    จะทดสอบว่า "รหัสผิดต้องได้ 401" ก็ต้องต่อ Supabase จริงและมีผู้ใช้อยู่ในตาราง
-   ในโค้ดที่แบ่งชั้น `AuthService` รับ `UserRepository` เข้ามาทาง `New` จึงส่งของปลอมเข้าไปแทนได้ (Hexagonal + DI)
+   ในโค้ดที่แบ่งชั้น `service.Adapter` รับ `UserPort` เข้ามาทาง `New(service.Ports{...})` จึงส่งของปลอมเข้าไปแทนได้ (Hexagonal + DI)
 3. **โค้ดซ้ำ และหลุดง่าย**
    รูป error `{"error":{"code","message"}}` ถูกพิมพ์ซ้ำ 5 ที่
-   ถ้าเขียนเส้นที่ 18 แบบนี้อีก ก็ต้องพิมพ์ซ้ำอีก และพิมพ์ผิดสักตัวก็ไม่มีใครเตือน
+   ถ้าเขียนเส้นใหม่แบบนี้อีก ก็ต้องพิมพ์ซ้ำอีก และพิมพ์ผิดสักตัวก็ไม่มีใครเตือน
 4. **ไม่รู้ว่าต้องใช้อะไรบ้าง จนกว่าจะพัง**
    `JWT_SECRET` ถูกอ่านตอนมีคน login ครั้งแรก ถ้าลืมใส่ server ก็ยังเปิดได้ แต่จะออก token ด้วย secret ว่าง
    ในโค้ดที่แบ่งชั้น `config.Validate()` เช็กตั้งแต่ตอนเปิด server และ `main.go` ส่งของให้ทุกชั้นในที่เดียว
@@ -48,6 +48,6 @@ cd backend && go run ./examples/allinone
 ## ตอนแรกแบบนี้ก็ดูง่ายกว่านี่
 
 ใช่ครับ ถ้าทั้งโปรเจกต์มีแค่เส้นเดียว แบบนี้อ่านง่ายกว่าจริง
-แต่ร้านเรามี 18 เส้น ถ้าทุกเส้นเขียนแบบนี้ เราจะได้ SQL กระจายอยู่ 18 ที่
+แต่ร้านเรามี API 17 เส้น ถ้าทุกเส้นเขียนแบบนี้ เราจะได้ SQL กระจายอยู่ 17 ที่
 รูป error ซ้ำเกือบร้อยที่ และไม่มีเส้นไหนทดสอบได้โดยไม่มีฐานข้อมูล
-การแบ่งชั้นทำให้เส้นที่ 2 ถึง 18 ง่ายขึ้น เพราะแต่ละไฟล์มีที่ของมัน
+การแบ่งชั้นทำให้เส้นที่ 2 ถึง 17 ง่ายขึ้น เพราะแต่ละไฟล์มีที่ของมัน

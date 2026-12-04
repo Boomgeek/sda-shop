@@ -31,7 +31,7 @@ func (f fakeAuthService) Me(context.Context, int64) (domain.User, error) {
 
 func post(t *testing.T, svcErr error, path, body string) (int, ErrorBody) {
 	t.Helper()
-	h := NewAuthHandler(fakeAuthService{err: svcErr})
+	h := New(Ports{Auth: fakeAuthService{err: svcErr}})
 	app := fiber.New()
 	app.Post("/register", h.Register)
 	app.Post("/login", h.Login)
@@ -50,7 +50,7 @@ func post(t *testing.T, svcErr error, path, body string) (int, ErrorBody) {
 const validRegister = `{"name":"สมชาย","email":"somchai@example.com","password":"password1234"}`
 const validLogin = `{"email":"somchai@example.com","password":"password1234"}`
 
-func TestAuthHandler_ErrorMapping(t *testing.T) {
+func TestAuth_ErrorMapping(t *testing.T) {
 	cases := []struct {
 		name       string
 		err        error

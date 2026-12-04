@@ -16,10 +16,10 @@ func (f fakeSettings) AppVersion(context.Context) (string, error) {
 	return f.version, f.err
 }
 
-func TestHealthService_Check(t *testing.T) {
-	svc := NewHealthService(fakeSettings{version: "9.9.9"})
+func TestCheckHealth(t *testing.T) {
+	svc := New(Ports{Settings: fakeSettings{version: "9.9.9"}})
 
-	got, err := svc.Check(context.Background())
+	got, err := svc.CheckHealth(context.Background())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -28,11 +28,11 @@ func TestHealthService_Check(t *testing.T) {
 	}
 }
 
-func TestHealthService_CheckDatabaseDown(t *testing.T) {
+func TestCheckHealth_DatabaseDown(t *testing.T) {
 	down := errors.New("database down")
-	svc := NewHealthService(fakeSettings{err: down})
+	svc := New(Ports{Settings: fakeSettings{err: down}})
 
-	if _, err := svc.Check(context.Background()); !errors.Is(err, down) {
+	if _, err := svc.CheckHealth(context.Background()); !errors.Is(err, down) {
 		t.Fatalf("want database error, got %v", err)
 	}
 }

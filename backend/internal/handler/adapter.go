@@ -1,0 +1,47 @@
+package handler
+
+import (
+	"context"
+
+	"github.com/superdev-tech/sda-shop/backend/internal/kernel/domain"
+)
+
+// ---- ตัวต่อเลโก้ของชั้น handler ----
+// ทุกชั้นเขียนไฟล์นี้แบบเดียวกัน: port → Ports → Adapter → New
+// ส่วนตุ่ม (public method) แยกไว้ตามเรื่องในไฟล์ health.go, auth.go, order.go
+
+// 1. port: สิ่งที่ handler ต้องใช้จากชั้น service แยกเป็นเรื่อง ๆ
+
+// HealthPort เช็กสถานะระบบ
+type HealthPort interface {
+	CheckHealth(ctx context.Context) (domain.Health, error)
+}
+
+// AuthPort สมัครสมาชิก เข้าสู่ระบบ และอ่านโปรไฟล์
+type AuthPort interface {
+	Register(ctx context.Context, name, email, password string) (domain.User, error)
+	Login(ctx context.Context, email, password string) (string, domain.User, error)
+	Me(ctx context.Context, userID int64) (domain.User, error)
+}
+
+// OrderPort อ่านคำสั่งซื้อ
+type OrderPort interface {
+	ListAllOrders(ctx context.Context) ([]domain.AdminOrder, error)
+}
+
+// 2. Ports: รวมทุก port ของชั้นนี้ไว้ในที่เดียว
+type Ports struct {
+	Health HealthPort
+	Auth   AuthPort
+	Order  OrderPort
+}
+
+// 3. Adapter: ตัวชิ้นเลโก้ของชั้น handler
+type Adapter struct {
+	ports Ports
+}
+
+// 4. New: ทางเดียวที่จะได้ Adapter ต้องเสียบ Ports มาให้ครบ
+func New(ports Ports) *Adapter {
+	return &Adapter{ports: ports}
+}

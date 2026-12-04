@@ -1,6 +1,5 @@
 // Package storage คุยกับ PostgreSQL ด้วย raw SQL ผ่าน pgx (adapter ฝั่งฐานข้อมูล)
 //
-// แต่ละไฟล์เรียงเหมือนกัน: struct → constructor NewXxx → method
-// storage ไม่ต้องประกาศ interface เอง เพราะ service เป็นคนประกาศว่าต้องการอะไร
-// storage แค่มี method ตรงตามนั้น Go ก็นับว่าใช้แทนกันได้
+// ทั้งชั้นคือตัวต่อเลโก้ 1 ชิ้น: adapter.go มี port → Ports → Adapter → New
+// ไฟล์อื่นแยกตามเรื่อง เก็บ public method (ตุ่ม) ที่ service เอาไปเสียบเข้า port ของตัวเอง
 package storage

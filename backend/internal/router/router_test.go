@@ -19,7 +19,7 @@ import (
 
 type fakeHealth struct{ err error }
 
-func (f fakeHealth) Check(context.Context) (domain.Health, error) {
+func (f fakeHealth) CheckHealth(context.Context) (domain.Health, error) {
 	if f.err != nil {
 		return domain.Health{}, f.err
 	}
@@ -42,7 +42,7 @@ func (fakeAuth) Me(_ context.Context, id int64) (domain.User, error) {
 
 type fakeOrders struct{}
 
-func (fakeOrders) ListAll(context.Context) ([]domain.AdminOrder, error) {
+func (fakeOrders) ListAllOrders(context.Context) ([]domain.AdminOrder, error) {
 	return []domain.AdminOrder{}, nil
 }
 
@@ -60,11 +60,12 @@ func (fakeTokens) Verify(token string) (auth.Claims, error) {
 }
 
 func newApp(healthErr error) *fiber.App {
-	return New("http://localhost:3000", Handlers{
-		Health: handler.NewHealthHandler(fakeHealth{err: healthErr}),
-		Auth:   handler.NewAuthHandler(fakeAuth{}),
-		Order:  handler.NewOrderHandler(fakeOrders{}),
-	}, fakeTokens{})
+	h := handler.New(handler.Ports{
+		Health: fakeHealth{err: healthErr},
+		Auth:   fakeAuth{},
+		Order:  fakeOrders{},
+	})
+	return New("http://localhost:3000", h, fakeTokens{})
 }
 
 func do(t *testing.T, app *fiber.App, method, path, token, body string) (int, map[string]any) {

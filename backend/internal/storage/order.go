@@ -3,27 +3,17 @@ package storage
 import (
 	"context"
 
-	"github.com/jackc/pgx/v5/pgxpool"
-
 	"github.com/superdev-tech/sda-shop/backend/internal/kernel/domain"
 )
 
-// OrderStorage อ่านตาราง orders และ order_items
-type OrderStorage struct {
-	db *pgxpool.Pool
-}
+// ตุ่มเรื่องตาราง orders และ order_items
 
-// NewOrderStorage สร้าง OrderStorage จาก connection pool
-func NewOrderStorage(db *pgxpool.Pool) *OrderStorage {
-	return &OrderStorage{db: db}
-}
-
-// ListAll อ่านคำสั่งซื้อของทุกคน ใหม่สุดอยู่บน พร้อมสินค้าและคนสั่ง
+// ListAllOrders อ่านคำสั่งซื้อของทุกคน ใหม่สุดอยู่บน พร้อมสินค้าและคนสั่ง
 //
 // ใช้ 2 query: ดึงคำสั่งซื้อทั้งหมดก่อน แล้วดึงสินค้าของทุกใบในครั้งเดียว
 // (ไม่ query สินค้าทีละใบ ซึ่งจะกลายเป็นปัญหา N+1 เมื่อคำสั่งซื้อเยอะ)
-func (s *OrderStorage) ListAll(ctx context.Context) ([]domain.AdminOrder, error) {
-	rows, err := s.db.Query(ctx,
+func (a *Adapter) ListAllOrders(ctx context.Context) ([]domain.AdminOrder, error) {
+	rows, err := a.ports.DB.Query(ctx,
 		`SELECT o.id, o.user_id, o.status, o.total_satang, o.created_at,
 		        u.id, u.name, u.email
 		 FROM orders o
@@ -55,7 +45,7 @@ func (s *OrderStorage) ListAll(ctx context.Context) ([]domain.AdminOrder, error)
 		return orders, nil
 	}
 
-	itemRows, err := s.db.Query(ctx,
+	itemRows, err := a.ports.DB.Query(ctx,
 		`SELECT order_id, product_id, product_name, price_satang, quantity
 		 FROM order_items
 		 WHERE order_id = ANY($1)

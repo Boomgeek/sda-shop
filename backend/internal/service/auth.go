@@ -9,18 +9,6 @@ import (
 	"github.com/superdev-tech/sda-shop/backend/internal/kernel/domain"
 )
 
-// UserRepository คือสิ่งที่ AuthService ต้องการจากตาราง users
-type UserRepository interface {
-	Create(ctx context.Context, u domain.User) (domain.User, error)
-	FindByEmail(ctx context.Context, email string) (domain.User, error)
-	FindByID(ctx context.Context, id int64) (domain.User, error)
-}
-
-// TokenIssuer คือสิ่งที่ออก token ให้ผู้ใช้ที่ login ผ่านได้
-type TokenIssuer interface {
-	Issue(userID int64, role string) (string, error)
-}
-
 // error ที่ handler ต้องแปลงเป็น HTTP status
 var (
 	// ErrEmailTaken อีเมลนี้มีคนสมัครแล้ว
@@ -31,25 +19,16 @@ var (
 	ErrUserNotFound = errors.New("ไม่พบผู้ใช้")
 )
 
-// AuthService ดูแลการสมัครสมาชิก เข้าสู่ระบบ และดูโปรไฟล์ของตัวเอง
-type AuthService struct {
-	users  UserRepository
-	tokens TokenIssuer
-}
-
-// NewAuthService สร้าง AuthService
-func NewAuthService(users UserRepository, tokens TokenIssuer) *AuthService {
-	return &AuthService{users: users, tokens: tokens}
-}
+// ตุ่มเรื่องสมัครสมาชิก เข้าสู่ระบบ และโปรไฟล์ของตัวเอง
 
 // Register สร้างบัญชีลูกค้าใหม่ เก็บรหัสผ่านเป็น bcrypt hash
 // ทุกคนที่สมัครเองได้ role customer เสมอ (admin มาจาก seed เท่านั้น)
-func (s *AuthService) Register(ctx context.Context, name, email, password string) (domain.User, error) {
+func (a *Adapter) Register(ctx context.Context, name, email, password string) (domain.User, error) {
 	hash, err := auth.HashPassword(password)
 	if err != nil {
 		return domain.User{}, err
 	}
-	user, err := s.users.Create(ctx, domain.User{
+	user, err := a.ports.Users.CreateUser(ctx, domain.User{
 		Name:         strings.TrimSpace(name),
 		Email:        normalizeEmail(email),
 		PasswordHash: hash,
@@ -63,8 +42,8 @@ func (s *AuthService) Register(ctx context.Context, name, email, password string
 
 // Login ตรวจอีเมลและรหัสผ่าน ถ้าถูกต้องออก token ให้
 // ไม่พบอีเมล กับรหัสผิด ตอบ ErrInvalidCredentials เหมือนกัน
-func (s *AuthService) Login(ctx context.Context, email, password string) (string, domain.User, error) {
-	user, err := s.users.FindByEmail(ctx, normalizeEmail(email))
+func (a *Adapter) Login(ctx context.Context, email, password string) (string, domain.User, error) {
+	user, err := a.ports.Users.FindUserByEmail(ctx, normalizeEmail(email))
 	if errors.Is(err, domain.ErrNotFound) {
 		return "", domain.User{}, ErrInvalidCredentials
 	}
@@ -74,7 +53,7 @@ func (s *AuthService) Login(ctx context.Context, email, password string) (string
 	if !auth.CheckPassword(user.PasswordHash, password) {
 		return "", domain.User{}, ErrInvalidCredentials
 	}
-	token, err := s.tokens.Issue(user.ID, user.Role)
+	token, err := a.ports.Tokens.Issue(user.ID, user.Role)
 	if err != nil {
 		return "", domain.User{}, err
 	}
@@ -82,8 +61,8 @@ func (s *AuthService) Login(ctx context.Context, email, password string) (string
 }
 
 // Me อ่านข้อมูลของผู้ใช้ที่ login อยู่ จาก id ที่อยู่ใน token
-func (s *AuthService) Me(ctx context.Context, userID int64) (domain.User, error) {
-	user, err := s.users.FindByID(ctx, userID)
+func (a *Adapter) Me(ctx context.Context, userID int64) (domain.User, error) {
+	user, err := a.ports.Users.FindUserByID(ctx, userID)
 	if errors.Is(err, domain.ErrNotFound) {
 		return domain.User{}, ErrUserNotFound
 	}

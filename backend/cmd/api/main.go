@@ -41,22 +41,25 @@ func run() error {
 	}
 	defer pool.Close()
 
-	// ประกอบจากในออกนอก: kernel → storage → service → handler → router
+	// ประกอบตัวต่อเลโก้จากในออกนอก: kernel → storage → service → handler → router
 	tokens := auth.NewTokenMaker(cfg.JWTSecret)
 
-	settingStore := storage.NewSettingStorage(pool)
-	userStore := storage.NewUserStorage(pool)
-	orderStore := storage.NewOrderStorage(pool)
+	storageLayer := storage.New(storage.Ports{DB: pool})
 
-	healthSvc := service.NewHealthService(settingStore)
-	authSvc := service.NewAuthService(userStore, tokens)
-	orderSvc := service.NewOrderService(orderStore)
+	serviceLayer := service.New(service.Ports{
+		Settings: storageLayer,
+		Users:    storageLayer,
+		Orders:   storageLayer,
+		Tokens:   tokens,
+	})
 
-	app := router.New(cfg.FrontendOrigin, router.Handlers{
-		Health: handler.NewHealthHandler(healthSvc),
-		Auth:   handler.NewAuthHandler(authSvc),
-		Order:  handler.NewOrderHandler(orderSvc),
-	}, tokens)
+	handlerLayer := handler.New(handler.Ports{
+		Health: serviceLayer,
+		Auth:   serviceLayer,
+		Order:  serviceLayer,
+	})
+
+	app := router.New(cfg.FrontendOrigin, handlerLayer, tokens)
 
 	go func() {
 		<-ctx.Done()

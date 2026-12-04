@@ -10,11 +10,14 @@ import (
 	"github.com/superdev-tech/sda-shop/backend/internal/kernel/auth"
 )
 
-// Handlers รวม handler ทุกตัวที่ router ต้องผูกกับ route
-type Handlers struct {
-	Health *handler.HealthHandler
-	Auth   *handler.AuthHandler
-	Order  *handler.OrderHandler
+// HandlerPort คือ handler ที่ router ต้องผูกกับ route (handler.Adapter ทำได้)
+// ประกาศไว้ที่นี่เพราะ router เป็นคนใช้
+type HandlerPort interface {
+	GetHealth(c *fiber.Ctx) error
+	Register(c *fiber.Ctx) error
+	Login(c *fiber.Ctx) error
+	Me(c *fiber.Ctx) error
+	ListAllOrders(c *fiber.Ctx) error
 }
 
 // TokenVerifier คือสิ่งที่ตรวจ token ได้ (auth.TokenMaker ทำได้)
@@ -26,7 +29,7 @@ type TokenVerifier interface {
 // New สร้าง Fiber app แล้วผูก route ทั้งหมด
 //
 // เส้นที่ยังไม่ได้เขียน (เช่น GET /api/products/:slug) จะตกไปที่ notFound ตอบ 404
-func New(frontendOrigin string, h Handlers, tokens TokenVerifier) *fiber.App {
+func New(frontendOrigin string, h HandlerPort, tokens TokenVerifier) *fiber.App {
 	app := fiber.New(fiber.Config{
 		AppName:               "sda-shop",
 		DisableStartupMessage: true,
@@ -44,15 +47,15 @@ func New(frontendOrigin string, h Handlers, tokens TokenVerifier) *fiber.App {
 		AllowHeaders: "Accept",
 	}))
 
-	app.Get("/healthz", h.Health.Get)
+	app.Get("/healthz", h.GetHealth)
 
 	api := app.Group("/api")
-	api.Post("/auth/register", h.Auth.Register)
-	api.Post("/auth/login", h.Auth.Login)
-	api.Get("/me", RequireAuth(tokens), h.Auth.Me)
+	api.Post("/auth/register", h.Register)
+	api.Post("/auth/login", h.Login)
+	api.Get("/me", RequireAuth(tokens), h.Me)
 
 	admin := api.Group("/admin", RequireAuth(tokens), RequireRole("admin"))
-	admin.Get("/orders", h.Order.ListAll)
+	admin.Get("/orders", h.ListAllOrders)
 
 	app.Use(notFound)
 

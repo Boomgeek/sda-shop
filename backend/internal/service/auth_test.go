@@ -15,7 +15,7 @@ type fakeUsers struct {
 
 func newFakeUsers() *fakeUsers { return &fakeUsers{byEmail: map[string]domain.User{}} }
 
-func (f *fakeUsers) Create(_ context.Context, u domain.User) (domain.User, error) {
+func (f *fakeUsers) CreateUser(_ context.Context, u domain.User) (domain.User, error) {
 	if _, ok := f.byEmail[u.Email]; ok {
 		return domain.User{}, domain.ErrAlreadyExists
 	}
@@ -24,14 +24,14 @@ func (f *fakeUsers) Create(_ context.Context, u domain.User) (domain.User, error
 	return u, nil
 }
 
-func (f *fakeUsers) FindByEmail(_ context.Context, email string) (domain.User, error) {
+func (f *fakeUsers) FindUserByEmail(_ context.Context, email string) (domain.User, error) {
 	if u, ok := f.byEmail[email]; ok {
 		return u, nil
 	}
 	return domain.User{}, domain.ErrNotFound
 }
 
-func (f *fakeUsers) FindByID(_ context.Context, id int64) (domain.User, error) {
+func (f *fakeUsers) FindUserByID(_ context.Context, id int64) (domain.User, error) {
 	for _, u := range f.byEmail {
 		if u.ID == id {
 			return u, nil
@@ -46,7 +46,7 @@ func (fakeTokens) Issue(int64, string) (string, error) { return "token-123", nil
 
 func TestAuthService_RegisterThenLogin(t *testing.T) {
 	ctx := context.Background()
-	svc := NewAuthService(newFakeUsers(), fakeTokens{})
+	svc := New(Ports{Users: newFakeUsers(), Tokens: fakeTokens{}})
 
 	user, err := svc.Register(ctx, "สมชาย ใจดี", "Somchai@Example.com ", "password1234")
 	if err != nil {

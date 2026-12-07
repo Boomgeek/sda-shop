@@ -1,0 +1,48 @@
+meta {
+  name: 07 - Me
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/me
+  body: none
+  auth: bearer
+}
+
+headers {
+  ~Authorization: Bearer token_asdasd....
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+  forwardAuthorizationHeader: false
+}
+
+docs {
+  ## GET /api/me
+  
+  หน้าโปรไฟล์ · **private** (ต้อง login)
+  
+  ใช้ `/me` แทน `/users/:id` เพราะ backend รู้อยู่แล้วว่าเป็นใครจาก token
+  
+  ```json
+  {
+    "data": {
+      "id": 2,
+      "email": "somchai@example.com",
+      "name": "สมชาย ใจดี",
+      "role": "customer"
+    }
+  }
+  ```
+  
+  - ไม่มี token หรือ token หมดอายุ → `401` `unauthorized`
+  
+  ตอนนี้ backend ยังไม่มีเส้นนี้ จึงได้ `404` และ assert ด้านบนไม่ผ่าน เป็นเรื่องปกติ เราจะเขียนให้ผ่านในโมดูล 5
+}

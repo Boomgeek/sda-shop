@@ -1,0 +1,56 @@
+meta {
+  name: 08 - Get Cart
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/cart
+  body: none
+  auth: bearer
+}
+
+headers {
+  ~Authorization: Bearer token_asdasd....
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+  forwardAuthorizationHeader: false
+}
+
+docs {
+  ## GET /api/cart
+  
+  หน้าตะกร้า · private
+  
+  ```json
+  {
+    "data": {
+      "items": [
+        {
+          "product_id": 1,
+          "slug": "doi-chang-arabica",
+          "name": "กาแฟอาราบิก้าดอยช้าง 250 กรัม",
+          "image_url": "/images/coffee.svg",
+          "price_satang": 32000,
+          "stock": 40,
+          "quantity": 2,
+        }
+      ],
+      "total_satang": 64000
+    }
+  }
+  ```
+  
+  ตะกร้าว่างก็ตอบ `200` พร้อม `"items": []` ไม่ใช่ 404
+  
+  - ไม่มี token → `401`
+  
+  ตอนนี้ backend ยังไม่มีเส้นนี้ จึงได้ `404` และ assert ด้านบนไม่ผ่าน เป็นเรื่องปกติ เราจะเขียนให้ผ่านในโมดูล 5
+}

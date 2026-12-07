@@ -1,0 +1,63 @@
+meta {
+  name: 14 - Get Orders details
+  type: http
+  seq: 8
+}
+
+get {
+  url: {{baseUrl}}/api/orders/:order_id
+  body: none
+  auth: bearer
+}
+
+params:path {
+  order_id: 2
+}
+
+headers {
+  ~Authorization: Bearer token_asdasd....
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "product_id": 1,
+    "quantity": 15
+  }
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+  forwardAuthorizationHeader: false
+}
+
+docs {
+  ## GET /api/orders/:id
+  
+  หน้ารายละเอียดคำสั่งซื้อ · private
+  
+  ```json
+  {
+    "data":{
+        "id": 1,
+        "status": "pending",
+        "total_satang": 64000,
+        "created_at": "...",
+        "items": [
+          {
+            "product_id": 1,
+            "product_name": "กาแฟอาราบิก้าดอยช้าง 250 กรัม",
+            "price_satang": 32000,
+            "quantity": 2
+          }
+        ]
+    }
+  }
+  ```
+  
+  <br/>
+}

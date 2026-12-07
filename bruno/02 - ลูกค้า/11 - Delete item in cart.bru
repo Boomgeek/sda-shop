@@ -1,0 +1,47 @@
+meta {
+  name: 11 - Delete item in cart
+  type: http
+  seq: 5
+}
+
+delete {
+  url: {{baseUrl}}/api/cart/items/:product_id
+  body: none
+  auth: bearer
+}
+
+params:path {
+  product_id: 1
+}
+
+headers {
+  ~Authorization: Bearer token_asdasd....
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "quantity": 15
+  }
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+  forwardAuthorizationHeader: false
+}
+
+docs {
+  ## DELETE /api/cart/items/:productId
+  
+  ปุ่มลบในหน้าตะกร้า · private
+  
+  ตอบ `204 No Content` (สำเร็จ ไม่มี body) หน้าเว็บโหลดตะกร้าใหม่เอง
+  
+  - ไม่มีสินค้านี้ในตะกร้า → `400`
+  
+  ตอนนี้ backend ยังไม่มีเส้นนี้ จึงได้ `404` และ assert ด้านบนไม่ผ่าน เป็นเรื่องปกติ เราจะเขียนให้ผ่านในโมดูล 5
+}

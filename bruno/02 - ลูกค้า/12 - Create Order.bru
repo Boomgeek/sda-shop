@@ -1,0 +1,68 @@
+meta {
+  name: 12 - Create Order
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/api/orders
+  body: none
+  auth: bearer
+}
+
+headers {
+  ~Authorization: Bearer token_asdasd....
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "product_id": 1,
+    "quantity": 15
+  }
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+  forwardAuthorizationHeader: false
+}
+
+docs {
+  ## POST /api/orders
+  
+  ปุ่ม "สั่งซื้อ" ในหน้าตะกร้า · private · ไม่ต้องส่ง body
+  
+  backend เอาของในตะกร้ามาสร้างคำสั่งซื้อ ตัดสต็อก แล้วล้างตะกร้า ตอบ `201 Created` พร้อมคำสั่งซื้อที่สร้าง หน้าเว็บพาไปหน้า `/orders/:id`
+  
+  ```json
+  {
+    "data": {
+      "id": 1,
+      "status": "pending",
+      "total_satang": 64000,
+      "created_at": "2026-11-27T10:30:00Z",
+      "items": [
+        {
+          "product_id": 1,
+          "product_name": "กาแฟอาราบิก้าดอยช้าง 250 กรัม",
+          "price_satang": 32000,
+          "quantity": 2
+        }
+      ]
+    }
+  }
+  ```
+  
+  | กรณี | status | code |
+  | --- | --- | --- |
+  | ตะกร้าว่าง | `400` | `cart_empty` |
+  | สต็อกไม่พอแล้ว (มีคนซื้อตัดหน้า) | `409` | `out_of_stock` |
+  
+  ชื่อและราคาสินค้าถูกคัดลอกไว้ใน `items` ถ้าภายหลังร้านเปลี่ยนราคา คำสั่งซื้อเก่าจะไม่เปลี่ยนตาม
+  
+  ตอนนี้ backend ยังไม่มีเส้นนี้ จึงได้ `404` และ assert ด้านบนไม่ผ่าน เป็นเรื่องปกติ เราจะเขียนให้ผ่านในโมดูล 5
+}

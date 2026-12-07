@@ -1,0 +1,63 @@
+meta {
+  name: 13 - Get Orders
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{baseUrl}}/api/orders
+  body: none
+  auth: bearer
+}
+
+headers {
+  ~Authorization: Bearer token_asdasd....
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "product_id": 1,
+    "quantity": 15
+  }
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+  forwardAuthorizationHeader: false
+}
+
+docs {
+  ## GET /api/orders
+  
+  หน้าคำสั่งซื้อของฉัน · private
+  
+  ตอบเฉพาะคำสั่งซื้อของคนที่ login ใหม่สุดอยู่บน
+  
+  ```json
+  {
+    "data": [
+      {
+        "id": 1,
+        "status": "pending",
+        "total_satang": 64000,
+        "created_at": "...",
+        "items": [
+          {
+            "product_id": 1,
+            "product_name": "กาแฟอาราบิก้าดอยช้าง 250 กรัม",
+            "price_satang": 32000,
+            "quantity": 2
+          }
+        ]
+      }
+    ]
+  }
+  ```
+  
+  ตอนนี้ backend ยังไม่มีเส้นนี้ จึงได้ `404` และ assert ด้านบนไม่ผ่าน เป็นเรื่องปกติ เราจะเขียนให้ผ่านในโมดูล 5
+}

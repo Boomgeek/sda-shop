@@ -10,7 +10,7 @@ import (
 
 // CheckHealth อ่านเวอร์ชันจากฐานข้อมูล อ่านได้แปลว่าฐานข้อมูลยังต่อได้
 func (a *Adapter) CheckHealth(ctx context.Context) (domain.Health, error) {
-	version, err := a.ports.Settings.AppVersion(ctx)
+	version, err := a.ports.StorageLayer.AppVersion(ctx)
 	if err != nil {
 		return domain.Health{}, err
 	}

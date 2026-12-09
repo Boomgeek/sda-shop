@@ -11,7 +11,7 @@ import (
 // ListAllOrders คืนคำสั่งซื้อของทุกคนสำหรับหน้าหลังร้าน
 // ไม่มีคำสั่งซื้อเลยก็คืน slice ว่าง (JSON เป็น [] ไม่ใช่ null)
 func (a *Adapter) ListAllOrders(ctx context.Context) ([]domain.AdminOrder, error) {
-	orders, err := a.ports.Orders.ListAllOrders(ctx)
+	orders, err := a.ports.StorageLayer.ListAllOrders(ctx)
 	if err != nil {
 		return nil, err
 	}

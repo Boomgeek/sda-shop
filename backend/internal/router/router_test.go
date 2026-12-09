@@ -46,6 +46,13 @@ func (fakeOrders) ListAllOrders(context.Context) ([]domain.AdminOrder, error) {
 	return []domain.AdminOrder{}, nil
 }
 
+// fakeService ประกอบ fake สามเรื่องเป็นชิ้นเดียว ให้เสียบร่อง ServiceLayer ได้
+type fakeService struct {
+	fakeHealth
+	fakeAuth
+	fakeOrders
+}
+
 // fakeTokens รับ token เป็นชื่อ role ตรง ๆ เช่น "admin" หรือ "customer"
 type fakeTokens struct{}
 
@@ -61,11 +68,12 @@ func (fakeTokens) Verify(token string) (auth.Claims, error) {
 
 func newApp(healthErr error) *fiber.App {
 	h := handler.New(handler.Ports{
-		Health: fakeHealth{err: healthErr},
-		Auth:   fakeAuth{},
-		Order:  fakeOrders{},
+		ServiceLayer: fakeService{fakeHealth: fakeHealth{err: healthErr}},
 	})
-	return New("http://localhost:3000", h, fakeTokens{})
+	app := fiber.New()
+	app.Use(CORS("http://localhost:3000"))
+	New(Ports{HandlerLayer: h, Tokens: fakeTokens{}}).Mount(app)
+	return app
 }
 
 func do(t *testing.T, app *fiber.App, method, path, token, body string) (int, map[string]any) {

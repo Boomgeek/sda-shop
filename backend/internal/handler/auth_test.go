@@ -29,9 +29,17 @@ func (f fakeAuthService) Me(context.Context, int64) (domain.User, error) {
 	return domain.User{}, f.err
 }
 
+// เรื่องอื่นของ ServicePort ที่ test นี้ไม่ได้ใช้
+func (fakeAuthService) CheckHealth(context.Context) (domain.Health, error) {
+	return domain.Health{}, nil
+}
+func (fakeAuthService) ListAllOrders(context.Context) ([]domain.AdminOrder, error) {
+	return nil, nil
+}
+
 func post(t *testing.T, svcErr error, path, body string) (int, ErrorBody) {
 	t.Helper()
-	h := New(Ports{Auth: fakeAuthService{err: svcErr}})
+	h := New(Ports{ServiceLayer: fakeAuthService{err: svcErr}})
 	app := fiber.New()
 	app.Post("/register", h.Register)
 	app.Post("/login", h.Login)

@@ -28,7 +28,7 @@ func (a *Adapter) Register(ctx context.Context, name, email, password string) (d
 	if err != nil {
 		return domain.User{}, err
 	}
-	user, err := a.ports.Users.CreateUser(ctx, domain.User{
+	user, err := a.ports.StorageLayer.CreateUser(ctx, domain.User{
 		Name:         strings.TrimSpace(name),
 		Email:        normalizeEmail(email),
 		PasswordHash: hash,
@@ -43,7 +43,7 @@ func (a *Adapter) Register(ctx context.Context, name, email, password string) (d
 // Login ตรวจอีเมลและรหัสผ่าน ถ้าถูกต้องออก token ให้
 // ไม่พบอีเมล กับรหัสผิด ตอบ ErrInvalidCredentials เหมือนกัน
 func (a *Adapter) Login(ctx context.Context, email, password string) (string, domain.User, error) {
-	user, err := a.ports.Users.FindUserByEmail(ctx, normalizeEmail(email))
+	user, err := a.ports.StorageLayer.FindUserByEmail(ctx, normalizeEmail(email))
 	if errors.Is(err, domain.ErrNotFound) {
 		return "", domain.User{}, ErrInvalidCredentials
 	}
@@ -62,7 +62,7 @@ func (a *Adapter) Login(ctx context.Context, email, password string) (string, do
 
 // Me อ่านข้อมูลของผู้ใช้ที่ login อยู่ จาก id ที่อยู่ใน token
 func (a *Adapter) Me(ctx context.Context, userID int64) (domain.User, error) {
-	user, err := a.ports.Users.FindUserByID(ctx, userID)
+	user, err := a.ports.StorageLayer.FindUserByID(ctx, userID)
 	if errors.Is(err, domain.ErrNotFound) {
 		return domain.User{}, ErrUserNotFound
 	}

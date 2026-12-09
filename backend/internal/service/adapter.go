@@ -35,12 +35,17 @@ type TokenPort interface {
 	Issue(userID int64, role string) (string, error)
 }
 
+// StoragePort รวมสามเรื่องที่ storage ทำให้ได้ไว้ในร่องเดียว
+type StoragePort interface {
+	SettingPort
+	UserPort
+	OrderPort
+}
+
 // 2. Ports: รวมทุก port ของชั้นนี้ไว้ในที่เดียว
 type Ports struct {
-	Settings SettingPort
-	Users    UserPort
-	Orders   OrderPort
-	Tokens   TokenPort
+	StorageLayer StoragePort
+	Tokens       TokenPort
 }
 
 // 3. Adapter: ตัวชิ้นเลโก้ของชั้น service

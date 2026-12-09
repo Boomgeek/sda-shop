@@ -10,6 +10,9 @@ import (
 	"os/signal"
 	"syscall"
 
+	"github.com/gofiber/fiber/v2"
+	"github.com/gofiber/fiber/v2/middleware/logger"
+
 	"github.com/superdev-tech/sda-shop/backend/internal/handler"
 	"github.com/superdev-tech/sda-shop/backend/internal/kernel/auth"
 	"github.com/superdev-tech/sda-shop/backend/internal/kernel/config"
@@ -41,25 +44,33 @@ func run() error {
 	}
 	defer pool.Close()
 
-	// ประกอบตัวต่อเลโก้จากในออกนอก: kernel → storage → service → handler → router
+	// ประกอบตัวต่อเลโก้จากในออกนอก: kernel → storage → service → handler → router → Fiber app
 	tokens := auth.NewTokenMaker(cfg.JWTSecret)
 
 	storageLayer := storage.New(storage.Ports{DB: pool})
 
 	serviceLayer := service.New(service.Ports{
-		Settings: storageLayer,
-		Users:    storageLayer,
-		Orders:   storageLayer,
-		Tokens:   tokens,
+		StorageLayer: storageLayer,
+		Tokens:       tokens,
 	})
 
 	handlerLayer := handler.New(handler.Ports{
-		Health: serviceLayer,
-		Auth:   serviceLayer,
-		Order:  serviceLayer,
+		ServiceLayer: serviceLayer,
 	})
 
-	app := router.New(cfg.FrontendOrigin, handlerLayer, tokens)
+	routerLayer := router.New(router.Ports{
+		HandlerLayer: handlerLayer,
+		Tokens:       tokens,
+	})
+
+	// สร้าง Fiber app เสียบ middleware ที่ใช้กับทุกเส้น แล้วให้ router ผูก route
+	app := fiber.New(fiber.Config{
+		AppName:               "sda-shop",
+		DisableStartupMessage: true,
+	})
+	app.Use(logger.New())
+	app.Use(router.CORS(cfg.FrontendOrigin))
+	routerLayer.Mount(app)
 
 	go func() {
 		<-ctx.Done()

@@ -29,11 +29,16 @@ type OrderPort interface {
 	ListAllOrders(ctx context.Context) ([]domain.AdminOrder, error)
 }
 
+// ServicePort รวมสามเรื่องที่ service ทำให้ได้ไว้ในร่องเดียว
+type ServicePort interface {
+	HealthPort
+	AuthPort
+	OrderPort
+}
+
 // 2. Ports: รวมทุก port ของชั้นนี้ไว้ในที่เดียว
 type Ports struct {
-	Health HealthPort
-	Auth   AuthPort
-	Order  OrderPort
+	ServiceLayer ServicePort
 }
 
 // 3. Adapter: ตัวชิ้นเลโก้ของชั้น handler

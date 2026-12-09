@@ -40,13 +40,19 @@ func (f *fakeUsers) FindUserByID(_ context.Context, id int64) (domain.User, erro
 	return domain.User{}, domain.ErrNotFound
 }
 
+// เรื่องอื่นของ StoragePort ที่ test นี้ไม่ได้ใช้
+func (*fakeUsers) AppVersion(context.Context) (string, error) { return "", nil }
+func (*fakeUsers) ListAllOrders(context.Context) ([]domain.AdminOrder, error) {
+	return nil, nil
+}
+
 type fakeTokens struct{}
 
 func (fakeTokens) Issue(int64, string) (string, error) { return "token-123", nil }
 
 func TestAuthService_RegisterThenLogin(t *testing.T) {
 	ctx := context.Background()
-	svc := New(Ports{Users: newFakeUsers(), Tokens: fakeTokens{}})
+	svc := New(Ports{StorageLayer: newFakeUsers(), Tokens: fakeTokens{}})
 
 	user, err := svc.Register(ctx, "สมชาย ใจดี", "Somchai@Example.com ", "password1234")
 	if err != nil {

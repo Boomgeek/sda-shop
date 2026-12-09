@@ -45,7 +45,7 @@ func (a *Adapter) Register(c *fiber.Ctx) error {
 		return WriteError(c, fiber.StatusBadRequest, "validation_error", "password ต้องยาวอย่างน้อย 8 ตัวอักษร")
 	}
 
-	user, err := a.ports.Auth.Register(c.UserContext(), req.Name, req.Email, req.Password)
+	user, err := a.ports.ServiceLayer.Register(c.UserContext(), req.Name, req.Email, req.Password)
 	switch {
 	case errors.Is(err, service.ErrEmailTaken):
 		return WriteError(c, fiber.StatusConflict, "email_taken", "อีเมลนี้มีคนใช้แล้ว")
@@ -65,7 +65,7 @@ func (a *Adapter) Login(c *fiber.Ctx) error {
 		return WriteError(c, fiber.StatusBadRequest, "validation_error", "ต้องกรอก email และ password ให้ครบ")
 	}
 
-	token, user, err := a.ports.Auth.Login(c.UserContext(), req.Email, req.Password)
+	token, user, err := a.ports.ServiceLayer.Login(c.UserContext(), req.Email, req.Password)
 	switch {
 	case errors.Is(err, service.ErrInvalidCredentials):
 		return WriteError(c, fiber.StatusUnauthorized, "invalid_credentials", "อีเมลหรือรหัสผ่านไม่ถูกต้อง")
@@ -82,7 +82,7 @@ func (a *Adapter) Me(c *fiber.Ctx) error {
 		return WriteError(c, fiber.StatusUnauthorized, "unauthorized", "กรุณาเข้าสู่ระบบ")
 	}
 
-	user, err := a.ports.Auth.Me(c.UserContext(), claims.UserID)
+	user, err := a.ports.ServiceLayer.Me(c.UserContext(), claims.UserID)
 	switch {
 	case errors.Is(err, service.ErrUserNotFound):
 		return WriteError(c, fiber.StatusUnauthorized, "unauthorized", "กรุณาเข้าสู่ระบบ")

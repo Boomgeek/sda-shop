@@ -4,6 +4,8 @@ import (
 	"context"
 	"errors"
 	"testing"
+
+	"github.com/superdev-tech/sda-shop/backend/internal/kernel/domain"
 )
 
 // fakeSettings ใช้แทนฐานข้อมูลจริง ตอบค่าที่เราตั้งไว้
@@ -16,8 +18,22 @@ func (f fakeSettings) AppVersion(context.Context) (string, error) {
 	return f.version, f.err
 }
 
+// เรื่องอื่นของ StoragePort ที่ test นี้ไม่ได้ใช้
+func (fakeSettings) CreateUser(context.Context, domain.User) (domain.User, error) {
+	return domain.User{}, nil
+}
+func (fakeSettings) FindUserByEmail(context.Context, string) (domain.User, error) {
+	return domain.User{}, nil
+}
+func (fakeSettings) FindUserByID(context.Context, int64) (domain.User, error) {
+	return domain.User{}, nil
+}
+func (fakeSettings) ListAllOrders(context.Context) ([]domain.AdminOrder, error) {
+	return nil, nil
+}
+
 func TestCheckHealth(t *testing.T) {
-	svc := New(Ports{Settings: fakeSettings{version: "9.9.9"}})
+	svc := New(Ports{StorageLayer: fakeSettings{version: "9.9.9"}})
 
 	got, err := svc.CheckHealth(context.Background())
 	if err != nil {
@@ -30,7 +46,7 @@ func TestCheckHealth(t *testing.T) {
 
 func TestCheckHealth_DatabaseDown(t *testing.T) {
 	down := errors.New("database down")
-	svc := New(Ports{Settings: fakeSettings{err: down}})
+	svc := New(Ports{StorageLayer: fakeSettings{err: down}})
 
 	if _, err := svc.CheckHealth(context.Background()); !errors.Is(err, down) {
 		t.Fatalf("want database error, got %v", err)

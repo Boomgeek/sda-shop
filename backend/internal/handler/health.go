@@ -18,5 +18,5 @@ func (a *Adapter) GetHealth(c *fiber.Ctx) error {
 	if err != nil {
 		return c.Status(fiber.StatusServiceUnavailable).JSON(fiber.Map{"status": "error", "database": "down"})
 	}
-	return c.JSON(health)
+	return c.JSON(fiber.Map{"data": health})
 }

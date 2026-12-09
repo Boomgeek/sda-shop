@@ -67,6 +67,7 @@ func run() error {
 	app := fiber.New(fiber.Config{
 		AppName:               "sda-shop",
 		DisableStartupMessage: true,
+		BodyLimit:             10 * 1024 * 1024, // 10 MB
 	})
 	app.Use(logger.New())
 	app.Use(router.CORS(cfg.FrontendOrigin))

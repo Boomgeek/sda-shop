@@ -9,7 +9,7 @@ import (
 // ---- ตัวต่อเลโก้ของชั้น service ----
 // ทุกชั้นเขียนไฟล์นี้แบบเดียวกัน: port → Ports → Adapter → New
 // ส่วนตุ่ม (public method) แยกไว้ตามเรื่องในไฟล์ health.go, auth.go, category.go,
-// product.go, cart.go, order.go
+// product.go, cart.go, order.go, upload.go
 
 // 1. port: สิ่งที่ service ต้องใช้จากข้างนอก แยกเป็นเรื่อง ๆ
 // service เป็นคนเรียก จึงเป็นคนกำหนดหน้าตาของ port (ไม่ใช่ storage)
@@ -62,6 +62,11 @@ type TokenPort interface {
 	Issue(userID int64, role string) (string, error)
 }
 
+// FilePort เก็บไฟล์รูปแล้วคืน URL (filestore.Adapter ทำได้ เพิ่มในคลิป 5.10)
+type FilePort interface {
+	SaveImage(ctx context.Context, name, contentType string, data []byte) (string, error)
+}
+
 // StoragePort รวมทุกเรื่องที่ storage ทำให้ได้ไว้ในร่องเดียว
 type StoragePort interface {
 	SettingPort
@@ -76,6 +81,7 @@ type StoragePort interface {
 type Ports struct {
 	StorageLayer StoragePort
 	Tokens       TokenPort
+	Files        FilePort
 }
 
 // 3. Adapter: ตัวชิ้นเลโก้ของชั้น service

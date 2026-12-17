@@ -17,7 +17,8 @@ type Method = 'GET' | 'POST' | 'PATCH' | 'DELETE'
 
 interface RequestOptions {
   method?: Method
-  body?: Record<string, unknown>
+  // FormData ใช้ตอนส่งไฟล์ นอกนั้นส่งเป็น object แล้วกลายเป็น JSON
+  body?: Record<string, unknown> | FormData
   query?: Record<string, string | number | undefined>
 }
 

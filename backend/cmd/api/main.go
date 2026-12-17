@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"net"
+	"net/http"
 	"os"
 	"os/signal"
 	"syscall"
@@ -14,6 +15,7 @@ import (
 	"github.com/gofiber/fiber/v2"
 	"github.com/gofiber/fiber/v2/middleware/logger"
 
+	"github.com/superdev-tech/sda-shop/backend/internal/filestore"
 	"github.com/superdev-tech/sda-shop/backend/internal/handler"
 	"github.com/superdev-tech/sda-shop/backend/internal/kernel/auth"
 	"github.com/superdev-tech/sda-shop/backend/internal/kernel/config"
@@ -53,9 +55,16 @@ func run() error {
 
 	storageLayer := storage.New(storage.Ports{DB: pool})
 
+	fileLayer := filestore.New(filestore.Ports{
+		HTTP:      &http.Client{Timeout: 15 * time.Second},
+		BaseURL:   cfg.SupabaseURL,
+		SecretKey: cfg.SupabaseSecretKey,
+	})
+
 	serviceLayer := service.New(service.Ports{
 		StorageLayer: storageLayer,
 		Tokens:       tokens,
+		Files:        fileLayer,
 	})
 
 	handlerLayer := handler.New(handler.Ports{

@@ -14,6 +14,10 @@ type Config struct {
 	Port           string
 	FrontendOrigin string
 	JWTSecret      string
+
+	// ใช้กับเส้นอัปโหลดรูปเท่านั้น จึงไม่บังคับใน Validate ยังไม่ใส่ก็เปิด backend ได้
+	SupabaseURL       string
+	SupabaseSecretKey string
 }
 
 // ErrMissingDatabaseURL เกิดเมื่อยังไม่ได้ใส่ DATABASE_URL ใน .env
@@ -33,6 +37,9 @@ func Load() Config {
 		Port:           getenv("PORT", "8080"),
 		FrontendOrigin: getenv("FRONTEND_ORIGIN", "http://localhost:3000"),
 		JWTSecret:      os.Getenv("JWT_SECRET"),
+
+		SupabaseURL:       os.Getenv("SUPABASE_URL"),
+		SupabaseSecretKey: os.Getenv("SUPABASE_SECRET_KEY"),
 	}
 }
 

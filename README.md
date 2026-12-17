@@ -4,6 +4,7 @@
 
 repo นี้คือร้านค้าออนไลน์ **sda-shop** ที่หน้าเว็บ (frontend) พร้อมใช้แล้ว แต่ backend ยังไม่มี API สักเส้น
 ตลอดคอร์สเราจะแตกหน้าจอออกมาเป็น API 17 เส้น ออกแบบใน Bruno แล้วเขียนด้วย Go จนร้านใช้งานได้จริง
+แล้วเพิ่มเส้นที่ 18 สำหรับอัปโหลดรูปสินค้าในคลิป 5.10
 
 | โฟลเดอร์ / ไฟล์ | คืออะไร |
 |---|---|
@@ -84,6 +85,8 @@ make setup
    (host ลงท้าย `pooler.supabase.com`, port `5432`, username เป็น `postgres.<รหัสโปรเจกต์>` — แบบ Direct connection ใช้ได้แค่ IPv6 เน็ตบ้านหลายที่จะต่อไม่ติด)
 3. คัดลอก `.env.example` เป็น `.env` แล้ววางค่าลงใน `DATABASE_URL` อย่าลืมเปลี่ยน `[YOUR-DATABASE-PASSWORD]` เป็นรหัสผ่านจริง
 4. (ตั้งแต่โมดูล 4) ใส่ `JWT_SECRET` เป็นข้อความสุ่มยาวอย่างน้อย 32 ตัวอักษร ใช้เซ็น token ตอน login สุ่มได้ด้วย `openssl rand -hex 32`
+5. (ตั้งแต่คลิป 5.10) ที่เก็บรูปสินค้า: ใน Supabase เปิด **Storage** สร้าง bucket ชื่อ `product-images` แบบ **Public** แล้วใส่ `SUPABASE_URL` (`https://<project-ref>.supabase.co`)
+   กับ `SUPABASE_SECRET_KEY` (ขึ้นต้น `sb_secret_` จาก **Settings > API Keys** ไม่ใช่ S3 access keys) ยังไม่ถึงคลิปนั้นเว้นว่างไว้ได้
 
 ```bash
 cp .env.example .env      # Windows: copy .env.example .env
@@ -120,6 +123,8 @@ make dev
 |---|---|
 | `ไม่พบ DATABASE_URL` | ยังไม่ได้สร้าง `.env` หรือใส่ค่าไม่ครบ |
 | `ไม่พบ JWT_SECRET` | `.env` ที่สร้างไว้ก่อนโมดูล 4 ยังไม่มีบรรทัดนี้ คัดลอกจาก `.env.example` แล้วเปลี่ยนเป็นค่าสุ่ม |
+| อัปโหลดรูปได้ `503` `upload_not_ready` | ยังไม่ได้ใส่ `SUPABASE_URL` หรือ `SUPABASE_SECRET_KEY` ใน `.env` ใส่แล้วปิดและเปิด backend ใหม่ |
+| อัปโหลดรูปได้ `500` และ log มีคำว่า `'authorization'` | `SUPABASE_SECRET_KEY` ไม่ถูก คัดลอกใหม่จาก **Settings > API Keys** |
 | `network is unreachable` / timeout | ใช้ connection string แบบ Session pooler |
 | `password authentication failed` | เปลี่ยน `[YOUR-DATABASE-PASSWORD]` เป็นรหัสผ่านจริง |
 | `address already in use` | มีโปรแกรมอื่นใช้ port 3000 หรือ 8080 อยู่ ปิดโปรแกรมนั้น หรือเปลี่ยน `PORT` ใน `.env` |

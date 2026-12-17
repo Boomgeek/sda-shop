@@ -59,6 +59,7 @@ type fakeService struct {
 	handler.CategoryPort
 	handler.ProductPort
 	handler.CartPort
+	handler.UploadPort
 }
 
 // fakeTokens รับ token เป็นชื่อ role ตรง ๆ เช่น "admin" หรือ "customer"
@@ -171,6 +172,13 @@ func TestMeWithToken(t *testing.T) {
 
 func TestAdminOrdersWithCustomerTokenIs403(t *testing.T) {
 	status, body := do(t, newApp(nil), "GET", "/api/admin/orders", "customer", "")
+	if status != 403 || errorCode(body) != "forbidden" {
+		t.Fatalf("want 403 forbidden, got %d %v", status, body)
+	}
+}
+
+func TestUploadWithCustomerTokenIs403(t *testing.T) {
+	status, body := do(t, newApp(nil), "POST", "/api/admin/uploads", "customer", "")
 	if status != 403 || errorCode(body) != "forbidden" {
 		t.Fatalf("want 403 forbidden, got %d %v", status, body)
 	}

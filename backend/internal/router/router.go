@@ -47,6 +47,7 @@ func (a *Adapter) Mount(app *fiber.App) {
 	admin.Get("/orders", h.ListAllOrders)
 	admin.Patch("/orders/:order_id/status", h.UpdateOrderStatus)
 	admin.Post("/products", h.CreateProduct)
+	admin.Post("/uploads", h.UploadImage)
 
 	app.Use(notFound)
 }

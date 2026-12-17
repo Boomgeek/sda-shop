@@ -10,4 +10,6 @@ var (
 	ErrAlreadyExists = errors.New("already exists")
 	// ErrOutOfStock สต็อกไม่พอตอนตัดสต็อก (เช่น มีคนซื้อตัดหน้าไปก่อน)
 	ErrOutOfStock = errors.New("out of stock")
+	// ErrNotConfigured ยังไม่ได้ตั้งค่าที่จำเป็นใน .env
+	ErrNotConfigured = errors.New("not configured")
 )

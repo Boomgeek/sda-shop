@@ -47,6 +47,9 @@ type HandlerPort interface {
 	ListAllOrders(c *fiber.Ctx) error
 	UpdateOrderStatus(c *fiber.Ctx) error
 	CreateProduct(c *fiber.Ctx) error
+
+	// อัปโหลดรูป (คลิป 5.10)
+	UploadImage(c *fiber.Ctx) error
 }
 
 // TokenPort ตรวจ token ได้ (auth.TokenMaker จาก kernel ทำได้)

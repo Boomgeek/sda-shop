@@ -87,6 +87,7 @@ make setup
 4. (ตั้งแต่โมดูล 4) ใส่ `JWT_SECRET` เป็นข้อความสุ่มยาวอย่างน้อย 32 ตัวอักษร ใช้เซ็น token ตอน login สุ่มได้ด้วย `openssl rand -hex 32`
 5. (ตั้งแต่คลิป 5.10) ที่เก็บรูปสินค้า: ใน Supabase เปิด **Storage** สร้าง bucket ชื่อ `product-images` แบบ **Public** แล้วใส่ `SUPABASE_URL` (`https://<project-ref>.supabase.co`)
    กับ `SUPABASE_SECRET_KEY` (ขึ้นต้น `sb_secret_` จาก **Settings > API Keys** ไม่ใช่ S3 access keys) ยังไม่ถึงคลิปนั้นเว้นว่างไว้ได้
+   ใส่แล้วรัน `make db-seed-images` เพื่อเอารูปสินค้าตัวอย่าง 12 รูปขึ้น bucket ของตัวเอง ก่อนหน้านั้นหน้าเว็บใช้รูปใน `frontend/public/images/products`
 
 ```bash
 cp .env.example .env      # Windows: copy .env.example .env

@@ -7,29 +7,33 @@ INSERT INTO categories (slug, name) VALUES
     ('accessories', 'อุปกรณ์')
 ON CONFLICT (slug) DO NOTHING;
 
+-- รูปสินค้าตัวอย่างอยู่ใน Supabase Storage ของคอร์ส ชื่อไฟล์ตรงกับ slug ตารางนี้เก็บแค่ลิงก์
 INSERT INTO products (category_id, slug, name, description, price_satang, stock, image_url, is_featured)
-SELECT c.id, p.slug, p.name, p.description, p.price_satang, p.stock, p.image_url, p.is_featured
+SELECT c.id, p.slug, p.name, p.description, p.price_satang, p.stock,
+       'https://pzbtzhfrdfcyisvweblh.supabase.co/storage/v1/object/public/product-images/seed/' || p.slug || '.jpg',
+       p.is_featured
 FROM (VALUES
-    ('coffee',      'doi-chang-arabica',  'กาแฟอาราบิก้าดอยช้าง 250 กรัม', 'คั่วกลาง หอมถั่วและช็อกโกแลต',           32000, 40, '/images/products/doi-chang-arabica.jpg', true),
-    ('coffee',      'chiang-rai-espresso','เอสเพรสโซ่เบลนด์เชียงราย 500 กรัม', 'คั่วเข้ม เหมาะกับนมสด',                 45000, 25, '/images/products/chiang-rai-espresso.jpg', false),
-    ('coffee',      'cold-brew-bottle',   'โคลด์บรูว์ขวด 350 มล.',          'สกัดเย็น 18 ชั่วโมง',                     8900, 60, '/images/products/cold-brew-bottle.jpg', true),
-    ('tea',         'thai-milk-tea-mix',  'ชาไทยปรุงสำเร็จ 400 กรัม',       'สูตรเข้มข้นแบบร้านดัง',                  15900, 80, '/images/products/thai-milk-tea-mix.jpg', true),
-    ('tea',         'jasmine-green-tea',  'ชาเขียวมะลิ 50 ซอง',             'ชาเขียวกลิ่นมะลิอ่อน ๆ',                 12900, 35, '/images/products/jasmine-green-tea.jpg', false),
-    ('tea',         'butterfly-pea-tea',  'ชาดอกอัญชัน 30 กรัม',            'ดอกอัญชันอบแห้ง ใส่มะนาวเปลี่ยนสี',       9900,  50, '/images/products/butterfly-pea-tea.jpg', false),
-    ('snacks',      'durian-chips',       'ทุเรียนทอดกรอบ 100 กรัม',        'หมอนทองจันทบุรี ทอดกรอบ',                19900, 20, '/images/products/durian-chips.jpg', true),
-    ('snacks',      'mango-sticky-bar',   'ข้าวเหนียวมะม่วงอบแห้ง',          'ขนมทานเล่นรสมะม่วงน้ำดอกไม้',             5900,  100,'/images/products/mango-sticky-bar.jpg', false),
-    ('snacks',      'cashew-honey',       'เม็ดมะม่วงหิมพานต์อบน้ำผึ้ง 200 กรัม', 'เม็ดใหญ่ จากระนอง',                   22900, 30, '/images/products/cashew-honey.jpg', false),
-    ('accessories', 'drip-kettle',        'กาดริปคอห่าน 600 มล.',           'สแตนเลส คุมสายน้ำได้แม่น',               69000, 10, '/images/products/drip-kettle.jpg', true),
-    ('accessories', 'ceramic-mug',        'แก้วเซรามิกลายช้าง',             'ทำมือจากลำปาง ความจุ 300 มล.',           25000, 0,  '/images/products/ceramic-mug.jpg', false),
-    ('accessories', 'paper-filter',       'กระดาษกรองกาแฟ 100 แผ่น',        'ขนาด 02 ใช้กับดริปเปอร์ทรงกรวย',          7900,  120,'/images/products/paper-filter.jpg', false)
-) AS p(category_slug, slug, name, description, price_satang, stock, image_url, is_featured)
+    ('coffee',      'doi-chang-arabica',  'กาแฟอาราบิก้าดอยช้าง 250 กรัม', 'คั่วกลาง หอมถั่วและช็อกโกแลต',           32000, 40, true),
+    ('coffee',      'chiang-rai-espresso','เอสเพรสโซ่เบลนด์เชียงราย 500 กรัม', 'คั่วเข้ม เหมาะกับนมสด',                 45000, 25, false),
+    ('coffee',      'cold-brew-bottle',   'โคลด์บรูว์ขวด 350 มล.',          'สกัดเย็น 18 ชั่วโมง',                     8900, 60, true),
+    ('tea',         'thai-milk-tea-mix',  'ชาไทยปรุงสำเร็จ 400 กรัม',       'สูตรเข้มข้นแบบร้านดัง',                  15900, 80, true),
+    ('tea',         'jasmine-green-tea',  'ชาเขียวมะลิ 50 ซอง',             'ชาเขียวกลิ่นมะลิอ่อน ๆ',                 12900, 35, false),
+    ('tea',         'butterfly-pea-tea',  'ชาดอกอัญชัน 30 กรัม',            'ดอกอัญชันอบแห้ง ใส่มะนาวเปลี่ยนสี',       9900,  50, false),
+    ('snacks',      'durian-chips',       'ทุเรียนทอดกรอบ 100 กรัม',        'หมอนทองจันทบุรี ทอดกรอบ',                19900, 20, true),
+    ('snacks',      'mango-sticky-bar',   'ข้าวเหนียวมะม่วงอบแห้ง',          'ขนมทานเล่นรสมะม่วงน้ำดอกไม้',             5900,  100,false),
+    ('snacks',      'cashew-honey',       'เม็ดมะม่วงหิมพานต์อบน้ำผึ้ง 200 กรัม', 'เม็ดใหญ่ จากระนอง',                   22900, 30, false),
+    ('accessories', 'drip-kettle',        'กาดริปคอห่าน 600 มล.',           'สแตนเลส คุมสายน้ำได้แม่น',               69000, 10, true),
+    ('accessories', 'ceramic-mug',        'แก้วเซรามิกลายช้าง',             'ทำมือจากลำปาง ความจุ 300 มล.',           25000, 0,  false),
+    ('accessories', 'paper-filter',       'กระดาษกรองกาแฟ 100 แผ่น',        'ขนาด 02 ใช้กับดริปเปอร์ทรงกรวย',          7900,  120,false)
+) AS p(category_slug, slug, name, description, price_satang, stock, is_featured)
 JOIN categories c ON c.slug = p.category_slug
 ON CONFLICT (slug) DO NOTHING;
 
--- ใครเคยใส่ข้อมูลตัวอย่างชุดเก่าที่รูปเป็นไอคอนหมวด ให้เปลี่ยนเป็นรูปสินค้าจริง
+-- ใครเคยใส่ข้อมูลตัวอย่างชุดเก่าที่รูปอยู่ในโฟลเดอร์หน้าเว็บ ให้เปลี่ยนเป็นลิงก์ Supabase
 -- แก้เฉพาะสินค้าตัวอย่างที่ยังใช้รูปเดิม รูปที่ admin เปลี่ยนเองแล้วไม่ถูกทับ
-UPDATE products SET image_url = '/images/products/' || slug || '.jpg'
-WHERE image_url IN ('/images/coffee.svg', '/images/tea.svg', '/images/snack.svg', '/images/accessory.svg')
+UPDATE products SET image_url = 'https://pzbtzhfrdfcyisvweblh.supabase.co/storage/v1/object/public/product-images/seed/' || slug || '.jpg'
+WHERE (image_url IN ('/images/coffee.svg', '/images/tea.svg', '/images/snack.svg', '/images/accessory.svg')
+       OR image_url = '/images/products/' || slug || '.jpg')
   AND slug IN ('doi-chang-arabica', 'chiang-rai-espresso', 'cold-brew-bottle',
                'thai-milk-tea-mix', 'jasmine-green-tea', 'butterfly-pea-tea',
                'durian-chips', 'mango-sticky-bar', 'cashew-honey',

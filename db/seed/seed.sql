@@ -10,21 +10,30 @@ ON CONFLICT (slug) DO NOTHING;
 INSERT INTO products (category_id, slug, name, description, price_satang, stock, image_url, is_featured)
 SELECT c.id, p.slug, p.name, p.description, p.price_satang, p.stock, p.image_url, p.is_featured
 FROM (VALUES
-    ('coffee',      'doi-chang-arabica',  'กาแฟอาราบิก้าดอยช้าง 250 กรัม', 'คั่วกลาง หอมถั่วและช็อกโกแลต',           32000, 40, '/images/coffee.svg',    true),
-    ('coffee',      'chiang-rai-espresso','เอสเพรสโซ่เบลนด์เชียงราย 500 กรัม', 'คั่วเข้ม เหมาะกับนมสด',                 45000, 25, '/images/coffee.svg',    false),
-    ('coffee',      'cold-brew-bottle',   'โคลด์บรูว์ขวด 350 มล.',          'สกัดเย็น 18 ชั่วโมง',                     8900, 60, '/images/coffee.svg',    true),
-    ('tea',         'thai-milk-tea-mix',  'ชาไทยปรุงสำเร็จ 400 กรัม',       'สูตรเข้มข้นแบบร้านดัง',                  15900, 80, '/images/tea.svg',       true),
-    ('tea',         'jasmine-green-tea',  'ชาเขียวมะลิ 50 ซอง',             'ชาเขียวกลิ่นมะลิอ่อน ๆ',                 12900, 35, '/images/tea.svg',       false),
-    ('tea',         'butterfly-pea-tea',  'ชาดอกอัญชัน 30 กรัม',            'ดอกอัญชันอบแห้ง ใส่มะนาวเปลี่ยนสี',       9900,  50, '/images/tea.svg',       false),
-    ('snacks',      'durian-chips',       'ทุเรียนทอดกรอบ 100 กรัม',        'หมอนทองจันทบุรี ทอดกรอบ',                19900, 20, '/images/snack.svg',     true),
-    ('snacks',      'mango-sticky-bar',   'ข้าวเหนียวมะม่วงอบแห้ง',          'ขนมทานเล่นรสมะม่วงน้ำดอกไม้',             5900,  100,'/images/snack.svg',     false),
-    ('snacks',      'cashew-honey',       'เม็ดมะม่วงหิมพานต์อบน้ำผึ้ง 200 กรัม', 'เม็ดใหญ่ จากระนอง',                   22900, 30, '/images/snack.svg',     false),
-    ('accessories', 'drip-kettle',        'กาดริปคอห่าน 600 มล.',           'สแตนเลส คุมสายน้ำได้แม่น',               69000, 10, '/images/accessory.svg', true),
-    ('accessories', 'ceramic-mug',        'แก้วเซรามิกลายช้าง',             'ทำมือจากลำปาง ความจุ 300 มล.',           25000, 0,  '/images/accessory.svg', false),
-    ('accessories', 'paper-filter',       'กระดาษกรองกาแฟ 100 แผ่น',        'ขนาด 02 ใช้กับดริปเปอร์ทรงกรวย',          7900,  120,'/images/accessory.svg', false)
+    ('coffee',      'doi-chang-arabica',  'กาแฟอาราบิก้าดอยช้าง 250 กรัม', 'คั่วกลาง หอมถั่วและช็อกโกแลต',           32000, 40, '/images/products/doi-chang-arabica.jpg', true),
+    ('coffee',      'chiang-rai-espresso','เอสเพรสโซ่เบลนด์เชียงราย 500 กรัม', 'คั่วเข้ม เหมาะกับนมสด',                 45000, 25, '/images/products/chiang-rai-espresso.jpg', false),
+    ('coffee',      'cold-brew-bottle',   'โคลด์บรูว์ขวด 350 มล.',          'สกัดเย็น 18 ชั่วโมง',                     8900, 60, '/images/products/cold-brew-bottle.jpg', true),
+    ('tea',         'thai-milk-tea-mix',  'ชาไทยปรุงสำเร็จ 400 กรัม',       'สูตรเข้มข้นแบบร้านดัง',                  15900, 80, '/images/products/thai-milk-tea-mix.jpg', true),
+    ('tea',         'jasmine-green-tea',  'ชาเขียวมะลิ 50 ซอง',             'ชาเขียวกลิ่นมะลิอ่อน ๆ',                 12900, 35, '/images/products/jasmine-green-tea.jpg', false),
+    ('tea',         'butterfly-pea-tea',  'ชาดอกอัญชัน 30 กรัม',            'ดอกอัญชันอบแห้ง ใส่มะนาวเปลี่ยนสี',       9900,  50, '/images/products/butterfly-pea-tea.jpg', false),
+    ('snacks',      'durian-chips',       'ทุเรียนทอดกรอบ 100 กรัม',        'หมอนทองจันทบุรี ทอดกรอบ',                19900, 20, '/images/products/durian-chips.jpg', true),
+    ('snacks',      'mango-sticky-bar',   'ข้าวเหนียวมะม่วงอบแห้ง',          'ขนมทานเล่นรสมะม่วงน้ำดอกไม้',             5900,  100,'/images/products/mango-sticky-bar.jpg', false),
+    ('snacks',      'cashew-honey',       'เม็ดมะม่วงหิมพานต์อบน้ำผึ้ง 200 กรัม', 'เม็ดใหญ่ จากระนอง',                   22900, 30, '/images/products/cashew-honey.jpg', false),
+    ('accessories', 'drip-kettle',        'กาดริปคอห่าน 600 มล.',           'สแตนเลส คุมสายน้ำได้แม่น',               69000, 10, '/images/products/drip-kettle.jpg', true),
+    ('accessories', 'ceramic-mug',        'แก้วเซรามิกลายช้าง',             'ทำมือจากลำปาง ความจุ 300 มล.',           25000, 0,  '/images/products/ceramic-mug.jpg', false),
+    ('accessories', 'paper-filter',       'กระดาษกรองกาแฟ 100 แผ่น',        'ขนาด 02 ใช้กับดริปเปอร์ทรงกรวย',          7900,  120,'/images/products/paper-filter.jpg', false)
 ) AS p(category_slug, slug, name, description, price_satang, stock, image_url, is_featured)
 JOIN categories c ON c.slug = p.category_slug
 ON CONFLICT (slug) DO NOTHING;
+
+-- ใครเคยใส่ข้อมูลตัวอย่างชุดเก่าที่รูปเป็นไอคอนหมวด ให้เปลี่ยนเป็นรูปสินค้าจริง
+-- แก้เฉพาะสินค้าตัวอย่างที่ยังใช้รูปเดิม รูปที่ admin เปลี่ยนเองแล้วไม่ถูกทับ
+UPDATE products SET image_url = '/images/products/' || slug || '.jpg'
+WHERE image_url IN ('/images/coffee.svg', '/images/tea.svg', '/images/snack.svg', '/images/accessory.svg')
+  AND slug IN ('doi-chang-arabica', 'chiang-rai-espresso', 'cold-brew-bottle',
+               'thai-milk-tea-mix', 'jasmine-green-tea', 'butterfly-pea-tea',
+               'durian-chips', 'mango-sticky-bar', 'cashew-honey',
+               'drip-kettle', 'ceramic-mug', 'paper-filter');
 
 -- admin สำหรับทดสอบตอนพัฒนาเท่านั้น (รหัสผ่านจะบอกในคอร์สตอนทำส่วนหลังร้าน)
 INSERT INTO users (email, password_hash, name, role) VALUES

@@ -14,10 +14,7 @@ const slug = computed(() => route.params.slug as string)
 const product = useApiData(
   () => request<One<Product>>(`/api/products/${slug.value}`),
   [slug],
-  () => {
-    const p = PH_PRODUCTS.find((x) => x.slug === slug.value)
-    return p ? { data: p } : null
-  },
+  () => ({ data: PH_PRODUCTS.find((x) => x.slug === slug.value) ?? PH_PRODUCTS[0]! }),
 )
 
 const quantity = ref(1)

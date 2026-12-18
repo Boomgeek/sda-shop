@@ -10,6 +10,10 @@ import (
 
 // fakeUsers เก็บผู้ใช้ไว้ใน map แทนตาราง users
 type fakeUsers struct {
+	// ฝัง port ทั้งก้อนไว้ ให้ fake นี้เสียบร่องได้ครบทุก method
+	// เรื่องที่ test นี้ไม่ได้ใช้เป็น nil ถ้าเผลอเรียกจะ panic ทันที (รู้ตัวเร็ว)
+	StoragePort
+
 	byEmail map[string]domain.User
 }
 

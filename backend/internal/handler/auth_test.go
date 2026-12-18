@@ -15,7 +15,13 @@ import (
 )
 
 // fakeAuthService ตอบ error ที่ตั้งไว้ เพื่อเช็กว่า handler แปลง error เป็น status ถูก
-type fakeAuthService struct{ err error }
+type fakeAuthService struct {
+	// ฝัง port ทั้งก้อนไว้ ให้ fake นี้เสียบร่องได้ครบทุก method
+	// เรื่องที่ test นี้ไม่ได้ใช้เป็น nil ถ้าเผลอเรียกจะ panic ทันที (รู้ตัวเร็ว)
+	ServicePort
+
+	err error
+}
 
 func (f fakeAuthService) Register(context.Context, string, string, string) (domain.User, error) {
 	return domain.User{}, f.err

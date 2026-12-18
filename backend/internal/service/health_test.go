@@ -10,6 +10,10 @@ import (
 
 // fakeSettings ใช้แทนฐานข้อมูลจริง ตอบค่าที่เราตั้งไว้
 type fakeSettings struct {
+	// ฝัง port ทั้งก้อนไว้ ให้ fake นี้เสียบร่องได้ครบทุก method
+	// เรื่องที่ test นี้ไม่ได้ใช้เป็น nil ถ้าเผลอเรียกจะ panic ทันที (รู้ตัวเร็ว)
+	StoragePort
+
 	version string
 	err     error
 }

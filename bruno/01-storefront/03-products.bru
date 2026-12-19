@@ -37,14 +37,29 @@ docs {
   
   ```json
   {
-    "data": [ ... ],
-    "meta": { "page": 1, "limit": 8, "total": 3 }
+    "data": [
+      {
+        "id": 1,
+        "slug": "doi-chang-arabica",
+        "name": "กาแฟอาราบิก้าดอยช้าง 250 กรัม",
+        "description": "คั่วกลาง หอมถั่วและช็อกโกแลต",
+        "price_satang": 32000,
+        "stock": 40,
+        "image_url": "/images/products/doi-chang-arabica.jpg",
+        "is_featured": true,
+        "category": { "id": 1, "slug": "coffee", "name": "กาแฟ" }
+      }
+    ],
+    "meta": { "page": 1, "limit": 8, "total": 12 }
   }
   ```
+
+  `data` เป็น array ของสินค้า แต่ละชิ้นหน้าตาเดียวกับ **01** ตัวอย่างใส่ไว้ชิ้นเดียว ของจริงได้ไม่เกิน `limit` ชิ้น
+  `total` คือจำนวนสินค้าที่ตรงเงื่อนไขทุกหน้ารวมกัน ไม่ใช่จำนวนในหน้านี้
   
   หน้าเว็บคำนวณจำนวนหน้าจาก `total / limit` เอง
   
-  - `page` หรือ `limit` ไม่ใช่ตัวเลข → `400` `{"error":{"code":"invalid_query", ...}}`
+  - `page` หรือ `limit` ไม่ใช่ตัวเลข → `400` `{"error":{"code":"invalid_query","message":"page ต้องเป็นตัวเลขตั้งแต่ 1 ขึ้นไป"}}`
   
   ตอนนี้ backend ยังไม่มีเส้นนี้ จึงได้ `404` และ assert ด้านบนไม่ผ่าน เป็นเรื่องปกติ เราจะเขียนให้ผ่านในโมดูล 5
 }

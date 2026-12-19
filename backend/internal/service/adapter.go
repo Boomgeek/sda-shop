@@ -13,6 +13,11 @@ import (
 // 1. port: สิ่งที่ service ต้องใช้จากข้างนอก แยกเป็นเรื่อง ๆ
 // service เป็นคนเรียก จึงเป็นคนกำหนดหน้าตาของ port (ไม่ใช่ storage)
 
+// CategoryPort อ่านหมวดหมู่ (เพิ่มในคลิป 5.2)
+type CategoryPort interface {
+	ListCategories(ctx context.Context) ([]domain.Category, error)
+}
+
 // SettingPort อ่านค่าตั้งค่าของร้าน
 type SettingPort interface {
 	AppVersion(ctx context.Context) (string, error)
@@ -37,6 +42,7 @@ type TokenPort interface {
 
 // StoragePort รวมสามเรื่องที่ storage ทำให้ได้ไว้ในร่องเดียว
 type StoragePort interface {
+	CategoryPort
 	SettingPort
 	UserPort
 	OrderPort

@@ -12,6 +12,11 @@ import (
 
 // 1. port: สิ่งที่ handler ต้องใช้จากชั้น service แยกเป็นเรื่อง ๆ
 
+// CategoryPort อ่านหมวดหมู่ (เพิ่มในคลิป 5.2)
+type CategoryPort interface {
+	ListCategories(ctx context.Context) ([]domain.Category, error)
+}
+
 // HealthPort เช็กสถานะระบบ
 type HealthPort interface {
 	CheckHealth(ctx context.Context) (domain.Health, error)
@@ -31,6 +36,7 @@ type OrderPort interface {
 
 // ServicePort รวมสามเรื่องที่ service ทำให้ได้ไว้ในร่องเดียว
 type ServicePort interface {
+	CategoryPort
 	HealthPort
 	AuthPort
 	OrderPort

@@ -1,11 +1,13 @@
 package handler
 
 import (
+	"errors"
 	"strconv"
 
 	"github.com/gofiber/fiber/v2"
 
 	"github.com/superdev-tech/sda-shop/backend/internal/kernel/domain"
+	"github.com/superdev-tech/sda-shop/backend/internal/service"
 )
 
 // ตุ่มเรื่องสินค้า
@@ -64,4 +66,17 @@ func (a *Adapter) ListFeaturedProducts(c *fiber.Ctx) error {
 		return internalError(c, err)
 	}
 	return c.JSON(fiber.Map{"data": products})
+}
+
+// GetProduct GET /api/products/:product_slug → 200 {"data": product}
+// ไม่มี slug นี้ → 400 เพราะ 404 สงวนไว้ให้ "ไม่มีเส้น API นี้" เท่านั้น (คลิป 3.8)
+func (a *Adapter) GetProduct(c *fiber.Ctx) error {
+	product, err := a.ports.ServiceLayer.GetProductBySlug(c.UserContext(), c.Params("product_slug"))
+	switch {
+	case errors.Is(err, service.ErrProductNotFound):
+		return WriteError(c, fiber.StatusBadRequest, "validation_error", "ไม่พบสินค้า slug นี้")
+	case err != nil:
+		return internalError(c, err)
+	}
+	return c.JSON(fiber.Map{"data": product})
 }

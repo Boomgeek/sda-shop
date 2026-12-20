@@ -2,6 +2,7 @@ package storage
 
 import (
 	"context"
+	"errors"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/superdev-tech/sda-shop/backend/internal/kernel/domain"
@@ -83,4 +84,20 @@ func (a *Adapter) ListFeaturedProducts(ctx context.Context) ([]domain.Product, e
 
 	products, err := collectProducts(rows)
 	return products, err
+}
+
+// FindProductBySlug หาสินค้าจาก slug ไม่พบคืน domain.ErrNotFound
+func (a *Adapter) FindProductBySlug(ctx context.Context, slug string) (domain.Product, error) {
+	const where = ` WHERE p.slug = $1`
+	p, err := a.findProduct(ctx, where, slug)
+	return p, err
+}
+
+func (a *Adapter) findProduct(ctx context.Context, where string, arg any) (domain.Product, error) {
+	row := a.ports.DB.QueryRow(ctx, productSelect+where, arg)
+	p, err := scanProduct(row)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return domain.Product{}, domain.ErrNotFound
+	}
+	return p, err
 }

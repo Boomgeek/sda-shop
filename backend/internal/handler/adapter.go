@@ -16,6 +16,7 @@ import (
 type ProductPort interface {
 	ListProducts(ctx context.Context, f domain.ProductFilter) ([]domain.Product, int, error)
 	ListFeaturedProducts(ctx context.Context) ([]domain.Product, error)
+	GetProductBySlug(ctx context.Context, slug string) (domain.Product, error)
 }
 
 // CategoryPort อ่านหมวดหมู่ (เพิ่มในคลิป 5.2)

@@ -12,6 +12,11 @@ import (
 
 // 1. port: สิ่งที่ handler ต้องใช้จากชั้น service แยกเป็นเรื่อง ๆ
 
+// ProductPort อ่านและเพิ่มสินค้า (เพิ่มในคลิป 5.2–5.3 และ 5.8)
+type ProductPort interface {
+	ListProducts(ctx context.Context, f domain.ProductFilter) ([]domain.Product, int, error)
+}
+
 // CategoryPort อ่านหมวดหมู่ (เพิ่มในคลิป 5.2)
 type CategoryPort interface {
 	ListCategories(ctx context.Context) ([]domain.Category, error)
@@ -36,6 +41,7 @@ type OrderPort interface {
 
 // ServicePort รวมสามเรื่องที่ service ทำให้ได้ไว้ในร่องเดียว
 type ServicePort interface {
+	ProductPort
 	CategoryPort
 	HealthPort
 	AuthPort

@@ -1,0 +1,58 @@
+package handler
+
+import (
+	"strconv"
+
+	"github.com/gofiber/fiber/v2"
+
+	"github.com/superdev-tech/sda-shop/backend/internal/kernel/domain"
+)
+
+// ตุ่มเรื่องสินค้า
+
+// ค่า default ของหน้ารายการสินค้า ถ้าหน้าเว็บไม่ส่ง page หรือ limit มา
+const (
+	defaultPage  = 1
+	defaultLimit = 8
+	maxLimit     = 50
+)
+
+// ListProducts GET /api/products?page=&limit=&category=&q=
+// → 200 {"data": [...], "meta": {"page", "limit", "total"}}
+func (a *Adapter) ListProducts(c *fiber.Ctx) error {
+	page, err := queryInt(c, "page", defaultPage)
+	if err != nil || page < 1 {
+		return WriteError(c, fiber.StatusBadRequest, "invalid_query", "page ต้องเป็นตัวเลขตั้งแต่ 1 ขึ้นไป")
+	}
+	limit, err := queryInt(c, "limit", defaultLimit)
+	if err != nil || limit < 1 {
+		return WriteError(c, fiber.StatusBadRequest, "invalid_query", "limit ต้องเป็นตัวเลขตั้งแต่ 1 ขึ้นไป")
+	}
+	if limit > maxLimit {
+		limit = maxLimit
+	}
+
+	filter := domain.ProductFilter{
+		Page:     page,
+		Limit:    limit,
+		Category: c.Query("category"),
+		Query:    c.Query("q"),
+	}
+	products, total, err := a.ports.ServiceLayer.ListProducts(c.UserContext(), filter)
+	if err != nil {
+		return internalError(c, err)
+	}
+	return c.JSON(fiber.Map{
+		"data": products,
+		"meta": fiber.Map{"page": page, "limit": limit, "total": total},
+	})
+}
+
+// queryInt อ่าน query string เป็นตัวเลข ไม่ได้ส่งมาใช้ค่า def แทน
+func queryInt(c *fiber.Ctx, name string, def int) (int, error) {
+	raw := c.Query(name)
+	if raw == "" {
+		return def, nil
+	}
+	return strconv.Atoi(raw)
+}

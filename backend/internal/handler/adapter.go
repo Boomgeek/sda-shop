@@ -15,6 +15,7 @@ import (
 // ProductPort อ่านและเพิ่มสินค้า (เพิ่มในคลิป 5.2–5.3 และ 5.8)
 type ProductPort interface {
 	ListProducts(ctx context.Context, f domain.ProductFilter) ([]domain.Product, int, error)
+	ListFeaturedProducts(ctx context.Context) ([]domain.Product, error)
 }
 
 // CategoryPort อ่านหมวดหมู่ (เพิ่มในคลิป 5.2)

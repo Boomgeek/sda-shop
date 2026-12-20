@@ -17,6 +17,15 @@ const (
 	maxLimit     = 50
 )
 
+// queryInt อ่าน query string เป็นตัวเลข ไม่ได้ส่งมาใช้ค่า def แทน
+func queryInt(c *fiber.Ctx, name string, def int) (int, error) {
+	raw := c.Query(name)
+	if raw == "" {
+		return def, nil
+	}
+	return strconv.Atoi(raw)
+}
+
 // ListProducts GET /api/products?page=&limit=&category=&q=
 // → 200 {"data": [...], "meta": {"page", "limit", "total"}}
 func (a *Adapter) ListProducts(c *fiber.Ctx) error {
@@ -48,11 +57,11 @@ func (a *Adapter) ListProducts(c *fiber.Ctx) error {
 	})
 }
 
-// queryInt อ่าน query string เป็นตัวเลข ไม่ได้ส่งมาใช้ค่า def แทน
-func queryInt(c *fiber.Ctx, name string, def int) (int, error) {
-	raw := c.Query(name)
-	if raw == "" {
-		return def, nil
+// ListFeaturedProducts GET /api/products/featured → 200 {"data": [...]}
+func (a *Adapter) ListFeaturedProducts(c *fiber.Ctx) error {
+	products, err := a.ports.ServiceLayer.ListFeaturedProducts(c.UserContext())
+	if err != nil {
+		return internalError(c, err)
 	}
-	return strconv.Atoi(raw)
+	return c.JSON(fiber.Map{"data": products})
 }

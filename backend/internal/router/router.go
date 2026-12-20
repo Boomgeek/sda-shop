@@ -25,6 +25,7 @@ func (a *Adapter) Mount(app *fiber.App) {
 
 	api.Get("/categories", h.ListCategories)
 	api.Get("/products", h.ListProducts)
+	api.Get("/products/featured", h.ListFeaturedProducts)
 
 	admin := api.Group("/admin", RequireAuth(tokens), RequireRole("admin"))
 	admin.Get("/orders", h.ListAllOrders)

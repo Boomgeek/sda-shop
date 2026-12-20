@@ -15,3 +15,8 @@ func (a *Adapter) ListProducts(ctx context.Context, f domain.ProductFilter) ([]d
 	f.Query = strings.TrimSpace(f.Query)
 	return a.ports.StorageLayer.ListProducts(ctx, f)
 }
+
+// ListFeaturedProducts คืนสินค้าแนะนำสำหรับหน้าแรก
+func (a *Adapter) ListFeaturedProducts(ctx context.Context) ([]domain.Product, error) {
+	return a.ports.StorageLayer.ListFeaturedProducts(ctx)
+}

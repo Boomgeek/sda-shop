@@ -67,6 +67,20 @@ func (a *Adapter) ListProducts(ctx context.Context, f domain.ProductFilter) ([]d
 	if err != nil {
 		return nil, 0, err
 	}
+
 	products, err := collectProducts(rows)
 	return products, total, err
+}
+
+// ListFeaturedProducts อ่านเฉพาะสินค้าแนะนำ (is_featured = true) สำหรับหน้าแรก
+func (a *Adapter) ListFeaturedProducts(ctx context.Context) ([]domain.Product, error) {
+	const where = ` WHERE p.is_featured = true`
+	const order = ` ORDER BY p.id DESC`
+	rows, err := a.ports.DB.Query(ctx, productSelect+where+order)
+	if err != nil {
+		return nil, err
+	}
+
+	products, err := collectProducts(rows)
+	return products, err
 }

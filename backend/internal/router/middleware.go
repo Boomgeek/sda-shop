@@ -19,8 +19,7 @@ import (
 func CORS(frontendOrigin string) fiber.Handler {
 	return cors.New(cors.Config{
 		AllowOrigins: frontendOrigin,
-		AllowMethods: "GET,HEAD",
-		AllowHeaders: "Accept",
+		AllowMethods: "*",
 	})
 }
 

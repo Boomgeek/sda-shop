@@ -27,6 +27,7 @@ type HandlerPort interface {
 	ListProducts(c *fiber.Ctx) error
 	ListFeaturedProducts(c *fiber.Ctx) error
 	GetProduct(c *fiber.Ctx) error
+	GetCart(c *fiber.Ctx) error
 }
 
 // TokenPort ตรวจ token ได้ (auth.TokenMaker จาก kernel ทำได้)

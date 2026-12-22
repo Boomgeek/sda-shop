@@ -13,6 +13,11 @@ import (
 // 1. port: สิ่งที่ service ต้องใช้จากข้างนอก แยกเป็นเรื่อง ๆ
 // service เป็นคนเรียก จึงเป็นคนกำหนดหน้าตาของ port (ไม่ใช่ storage)
 
+// CartPort อ่านและแก้ตะกร้า (เพิ่มในคลิป 5.4–5.5)
+type CartPort interface {
+	ListCartItems(ctx context.Context, userID int64) ([]domain.CartItem, error)
+}
+
 // ProductPort อ่านและเพิ่มสินค้า (เพิ่มในคลิป 5.2–5.3 และ 5.8)
 type ProductPort interface {
 	ListProducts(ctx context.Context, f domain.ProductFilter) ([]domain.Product, int, error)
@@ -49,6 +54,7 @@ type TokenPort interface {
 
 // StoragePort รวมสามเรื่องที่ storage ทำให้ได้ไว้ในร่องเดียว
 type StoragePort interface {
+	CartPort
 	ProductPort
 	CategoryPort
 	SettingPort

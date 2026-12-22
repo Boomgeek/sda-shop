@@ -12,6 +12,11 @@ import (
 
 // 1. port: สิ่งที่ handler ต้องใช้จากชั้น service แยกเป็นเรื่อง ๆ
 
+// CartPort อ่านและแก้ตะกร้าของคนที่ login อยู่ (เพิ่มในคลิป 5.4–5.5)
+type CartPort interface {
+	GetCart(ctx context.Context, userID int64) (domain.Cart, error)
+}
+
 // ProductPort อ่านและเพิ่มสินค้า (เพิ่มในคลิป 5.2–5.3 และ 5.8)
 type ProductPort interface {
 	ListProducts(ctx context.Context, f domain.ProductFilter) ([]domain.Product, int, error)
@@ -43,6 +48,7 @@ type OrderPort interface {
 
 // ServicePort รวมสามเรื่องที่ service ทำให้ได้ไว้ในร่องเดียว
 type ServicePort interface {
+	CartPort
 	ProductPort
 	CategoryPort
 	HealthPort

@@ -58,3 +58,17 @@ func (a *Adapter) UpdateCartItem(ctx context.Context, userID, productID int64, q
 	}
 	return nil
 }
+
+// RemoveCartItem เอาสินค้าออกจากตะกร้า ไม่มีแถวนี้คืน domain.ErrNotFound
+func (a *Adapter) RemoveCartItem(ctx context.Context, userID, productID int64) error {
+	tag, err := a.ports.DB.Exec(ctx,
+		`DELETE FROM cart_items WHERE user_id = $1 AND product_id = $2`,
+		userID, productID)
+	if err != nil {
+		return err
+	}
+	if tag.RowsAffected() == 0 {
+		return domain.ErrNotFound
+	}
+	return nil
+}

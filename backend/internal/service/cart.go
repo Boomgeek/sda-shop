@@ -90,3 +90,16 @@ func (a *Adapter) UpdateCartItem(ctx context.Context, userID, productID int64, q
 	}
 	return a.GetCart(ctx, userID)
 }
+
+// RemoveCartItem เอาสินค้าออกจากตะกร้า
+func (a *Adapter) RemoveCartItem(ctx context.Context, userID, productID int64) (domain.Cart, error) {
+	err := a.ports.StorageLayer.RemoveCartItem(ctx, userID, productID)
+	if errors.Is(err, domain.ErrNotFound) {
+		return domain.Cart{}, ErrCartItemNotFound
+	}
+
+	if err != nil {
+		return domain.Cart{}, err
+	}
+	return a.GetCart(ctx, userID)
+}

@@ -18,6 +18,7 @@ type CartPort interface {
 	ListCartItems(ctx context.Context, userID int64) ([]domain.CartItem, error)
 	AddCartItem(ctx context.Context, userID, productID int64, quantity int) error
 	UpdateCartItem(ctx context.Context, userID, productID int64, quantity int) error
+	RemoveCartItem(ctx context.Context, userID, productID int64) error
 }
 
 // ProductPort อ่านและเพิ่มสินค้า (เพิ่มในคลิป 5.2–5.3 และ 5.8)

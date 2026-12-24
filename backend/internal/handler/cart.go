@@ -96,3 +96,21 @@ func (a *Adapter) UpdateCartItem(c *fiber.Ctx) error {
 	}
 	return c.JSON(fiber.Map{"data": cart})
 }
+
+// RemoveCartItem DELETE /api/cart/items/:product_id → 204 ไม่มี body
+func (a *Adapter) RemoveCartItem(c *fiber.Ctx) error {
+	claims, ok := claimsFrom(c)
+	if !ok {
+		return WriteError(c, fiber.StatusUnauthorized, "unauthorized", "กรุณาเข้าสู่ระบบ")
+	}
+	productID, err := c.ParamsInt("product_id")
+	if err != nil || productID < 1 {
+		return WriteError(c, fiber.StatusBadRequest, "validation_error", "product_id ต้องเป็นตัวเลข")
+	}
+
+	cart, err := a.ports.ServiceLayer.RemoveCartItem(c.UserContext(), claims.UserID, int64(productID))
+	if err != nil {
+		return cartError(c, err)
+	}
+	return c.JSON(fiber.Map{"data": cart})
+}

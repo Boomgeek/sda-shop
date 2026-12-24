@@ -15,6 +15,7 @@ import (
 // CartPort อ่านและแก้ตะกร้าของคนที่ login อยู่ (เพิ่มในคลิป 5.4–5.5)
 type CartPort interface {
 	GetCart(ctx context.Context, userID int64) (domain.Cart, error)
+	AddToCart(ctx context.Context, userID, productID int64, quantity int) (domain.Cart, error)
 }
 
 // ProductPort อ่านและเพิ่มสินค้า (เพิ่มในคลิป 5.2–5.3 และ 5.8)

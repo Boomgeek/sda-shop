@@ -16,6 +16,7 @@ import (
 // CartPort อ่านและแก้ตะกร้า (เพิ่มในคลิป 5.4–5.5)
 type CartPort interface {
 	ListCartItems(ctx context.Context, userID int64) ([]domain.CartItem, error)
+	AddCartItem(ctx context.Context, userID, productID int64, quantity int) error
 }
 
 // ProductPort อ่านและเพิ่มสินค้า (เพิ่มในคลิป 5.2–5.3 และ 5.8)
@@ -23,6 +24,7 @@ type ProductPort interface {
 	ListProducts(ctx context.Context, f domain.ProductFilter) ([]domain.Product, int, error)
 	ListFeaturedProducts(ctx context.Context) ([]domain.Product, error)
 	FindProductBySlug(ctx context.Context, slug string) (domain.Product, error)
+	FindProductByID(ctx context.Context, id int64) (domain.Product, error)
 }
 
 // CategoryPort อ่านหมวดหมู่ (เพิ่มในคลิป 5.2)

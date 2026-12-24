@@ -32,3 +32,15 @@ func (a *Adapter) ListCartItems(ctx context.Context, userID int64) ([]domain.Car
 	}
 	return items, rows.Err()
 }
+
+// AddCartItem ใส่สินค้าลงตะกร้าแบบ upsert:
+// ยังไม่มีแถวนี้ก็ INSERT ถ้ามีแล้ว (ชน PRIMARY KEY user_id + product_id) ก็บวกจำนวนเพิ่ม
+func (a *Adapter) AddCartItem(ctx context.Context, userID, productID int64, quantity int) error {
+	_, err := a.ports.DB.Exec(ctx,
+		`INSERT INTO cart_items (user_id, product_id, quantity)
+		 VALUES ($1, $2, $3)
+		 ON CONFLICT (user_id, product_id)
+		 DO UPDATE SET quantity = cart_items.quantity + EXCLUDED.quantity`,
+		userID, productID, quantity)
+	return err
+}

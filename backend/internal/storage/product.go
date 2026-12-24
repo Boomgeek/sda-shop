@@ -93,6 +93,13 @@ func (a *Adapter) FindProductBySlug(ctx context.Context, slug string) (domain.Pr
 	return p, err
 }
 
+// FindProductByID หาสินค้าจาก id ไม่พบคืน domain.ErrNotFound
+func (a *Adapter) FindProductByID(ctx context.Context, id int64) (domain.Product, error) {
+	const where = ` WHERE p.id = $1`
+	p, err := a.findProduct(ctx, where, id)
+	return p, err
+}
+
 func (a *Adapter) findProduct(ctx context.Context, where string, arg any) (domain.Product, error) {
 	row := a.ports.DB.QueryRow(ctx, productSelect+where, arg)
 	p, err := scanProduct(row)

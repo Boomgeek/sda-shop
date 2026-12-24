@@ -29,6 +29,7 @@ func (a *Adapter) Mount(app *fiber.App) {
 	api.Get("/products/:product_slug", h.GetProduct)
 
 	api.Get("/cart", RequireAuth(tokens), h.GetCart)
+	api.Post("/cart/items", RequireAuth(tokens), h.AddCartItem)
 
 	admin := api.Group("/admin", RequireAuth(tokens), RequireRole("admin"))
 	admin.Get("/orders", h.ListAllOrders)

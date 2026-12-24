@@ -44,3 +44,17 @@ func (a *Adapter) AddCartItem(ctx context.Context, userID, productID int64, quan
 		userID, productID, quantity)
 	return err
 }
+
+// UpdateCartItem เปลี่ยนจำนวนของสินค้าที่อยู่ในตะกร้าแล้ว ไม่มีแถวนี้คืน domain.ErrNotFound
+func (a *Adapter) UpdateCartItem(ctx context.Context, userID, productID int64, quantity int) error {
+	tag, err := a.ports.DB.Exec(ctx,
+		`UPDATE cart_items SET quantity = $3 WHERE user_id = $1 AND product_id = $2`,
+		userID, productID, quantity)
+	if err != nil {
+		return err
+	}
+	if tag.RowsAffected() == 0 {
+		return domain.ErrNotFound
+	}
+	return nil
+}

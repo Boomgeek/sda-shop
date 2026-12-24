@@ -16,6 +16,7 @@ import (
 type CartPort interface {
 	GetCart(ctx context.Context, userID int64) (domain.Cart, error)
 	AddToCart(ctx context.Context, userID, productID int64, quantity int) (domain.Cart, error)
+	UpdateCartItem(ctx context.Context, userID, productID int64, quantity int) (domain.Cart, error)
 }
 
 // ProductPort อ่านและเพิ่มสินค้า (เพิ่มในคลิป 5.2–5.3 และ 5.8)

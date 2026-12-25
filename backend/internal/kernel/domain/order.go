@@ -33,3 +33,13 @@ type AdminOrder struct {
 	Order
 	Customer Customer `json:"customer"`
 }
+
+// สถานะของคำสั่งซื้อ ตรงกับ CHECK ในตาราง orders
+// เดินตามลำดับ pending → paid → shipped → completed หรือถูก cancelled
+const (
+	OrderPending   = "pending"
+	OrderPaid      = "paid"
+	OrderShipped   = "shipped"
+	OrderCompleted = "completed"
+	OrderCancelled = "cancelled"
+)

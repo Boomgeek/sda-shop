@@ -66,3 +66,59 @@ func (a *Adapter) ListAllOrders(ctx context.Context) ([]domain.AdminOrder, error
 	}
 	return orders, itemRows.Err()
 }
+
+// CreateOrder บันทึกคำสั่งซื้อใน transaction เดียว ทุกขั้นสำเร็จพร้อมกัน หรือไม่เกิดอะไรเลย
+//  1. เพิ่มแถวใน orders
+//  2. วนทีละสินค้า: ตัดสต็อก แล้วเพิ่มแถวใน order_items
+//  3. ล้างตะกร้าของผู้ใช้
+//
+// ตัดสต็อกด้วย UPDATE … WHERE stock >= จำนวน ถ้าไม่โดนแถวไหนแปลว่ามีคนซื้อตัดหน้าไปแล้ว
+// คืน domain.ErrOutOfStock และ Rollback ทุกอย่างที่ทำไปในรอบนี้
+func (a *Adapter) CreateOrder(ctx context.Context, o domain.Order) (domain.Order, error) {
+	tx, err := a.ports.DB.Begin(ctx)
+	if err != nil {
+		return domain.Order{}, err
+	}
+	// ถ้า Commit ไปแล้ว Rollback จะไม่ทำอะไร จึงเขียน defer ไว้ได้เลยตั้งแต่ต้น
+	defer tx.Rollback(ctx)
+
+	err = tx.QueryRow(ctx,
+		`INSERT INTO orders (user_id, status, total_satang)
+		 VALUES ($1, $2, $3)
+		 RETURNING id, created_at`,
+		o.UserID, o.Status, o.TotalSatang,
+	).Scan(&o.ID, &o.CreatedAt)
+	if err != nil {
+		return domain.Order{}, err
+	}
+
+	for _, it := range o.Items {
+		tag, err := tx.Exec(ctx,
+			`UPDATE products SET stock = stock - $2, updated_at = now()
+			 WHERE id = $1 AND stock >= $2`,
+			it.ProductID, it.Quantity)
+		if err != nil {
+			return domain.Order{}, err
+		}
+		if tag.RowsAffected() == 0 {
+			return domain.Order{}, domain.ErrOutOfStock
+		}
+
+		_, err = tx.Exec(ctx,
+			`INSERT INTO order_items (order_id, product_id, product_name, price_satang, quantity)
+			 VALUES ($1, $2, $3, $4, $5)`,
+			o.ID, it.ProductID, it.ProductName, it.PriceSatang, it.Quantity)
+		if err != nil {
+			return domain.Order{}, err
+		}
+	}
+
+	if _, err := tx.Exec(ctx, `DELETE FROM cart_items WHERE user_id = $1`, o.UserID); err != nil {
+		return domain.Order{}, err
+	}
+
+	if err := tx.Commit(ctx); err != nil {
+		return domain.Order{}, err
+	}
+	return o, nil
+}

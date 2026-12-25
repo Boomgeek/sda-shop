@@ -49,6 +49,7 @@ type UserPort interface {
 // OrderPort อ่านคำสั่งซื้อ
 type OrderPort interface {
 	ListAllOrders(ctx context.Context) ([]domain.AdminOrder, error)
+	CreateOrder(ctx context.Context, o domain.Order) (domain.Order, error)
 }
 
 // TokenPort ออก token ให้ผู้ใช้ที่ login ผ่าน (auth.TokenMaker จาก kernel ทำได้)

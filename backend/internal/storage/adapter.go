@@ -17,6 +17,8 @@ type DBPort interface {
 	Query(ctx context.Context, sql string, args ...any) (pgx.Rows, error)
 	QueryRow(ctx context.Context, sql string, args ...any) pgx.Row
 	Exec(ctx context.Context, sql string, args ...any) (pgconn.CommandTag, error)
+	// Begin เปิด transaction ให้หลายคำสั่งสำเร็จพร้อมกันหรือไม่เกิดเลย
+	Begin(ctx context.Context) (pgx.Tx, error)
 }
 
 // 2. Ports: รวมทุก port ของชั้นนี้ไว้ในที่เดียว

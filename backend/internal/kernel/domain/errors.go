@@ -8,4 +8,6 @@ var (
 	ErrNotFound = errors.New("not found")
 	// ErrAlreadyExists ข้อมูลซ้ำกับที่มีอยู่แล้ว (ชน UNIQUE)
 	ErrAlreadyExists = errors.New("already exists")
+	// ErrOutOfStock สต็อกไม่พอตอนตัดสต็อก (เช่น มีคนซื้อตัดหน้าไปก่อน)
+	ErrOutOfStock = errors.New("out of stock")
 )

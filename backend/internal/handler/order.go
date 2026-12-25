@@ -1,6 +1,11 @@
 package handler
 
-import "github.com/gofiber/fiber/v2"
+import (
+	"errors"
+
+	"github.com/gofiber/fiber/v2"
+	"github.com/superdev-tech/sda-shop/backend/internal/service"
+)
 
 // ตุ่มเรื่องคำสั่งซื้อ
 
@@ -11,4 +16,23 @@ func (a *Adapter) ListAllOrders(c *fiber.Ctx) error {
 		return internalError(c, err)
 	}
 	return c.JSON(fiber.Map{"data": orders})
+}
+
+// CreateOrder POST /api/orders → 201 {"data": order} (สร้างจากของในตะกร้า ไม่ต้องส่ง body)
+func (a *Adapter) CreateOrder(c *fiber.Ctx) error {
+	claims, ok := claimsFrom(c)
+	if !ok {
+		return WriteError(c, fiber.StatusUnauthorized, "unauthorized", "กรุณาเข้าสู่ระบบ")
+	}
+
+	order, err := a.ports.ServiceLayer.CreateOrder(c.UserContext(), claims.UserID)
+	switch {
+	case errors.Is(err, service.ErrCartEmpty):
+		return WriteError(c, fiber.StatusBadRequest, "cart_empty", "ตะกร้าว่าง ใส่สินค้าก่อนสั่งซื้อ")
+	case errors.Is(err, service.ErrOutOfStock):
+		return WriteError(c, fiber.StatusConflict, "out_of_stock", "สินค้าบางชิ้นในตะกร้ามีสต็อกไม่พอแล้ว")
+	case err != nil:
+		return internalError(c, err)
+	}
+	return c.Status(fiber.StatusCreated).JSON(fiber.Map{"data": order})
 }

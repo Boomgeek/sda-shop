@@ -47,6 +47,7 @@ type AuthPort interface {
 // OrderPort อ่านคำสั่งซื้อ
 type OrderPort interface {
 	ListAllOrders(ctx context.Context) ([]domain.AdminOrder, error)
+	CreateOrder(ctx context.Context, userID int64) (domain.Order, error)
 }
 
 // ServicePort รวมสามเรื่องที่ service ทำให้ได้ไว้ในร่องเดียว

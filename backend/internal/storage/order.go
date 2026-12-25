@@ -2,7 +2,9 @@ package storage
 
 import (
 	"context"
+	"errors"
 
+	"github.com/jackc/pgx/v5"
 	"github.com/superdev-tech/sda-shop/backend/internal/kernel/domain"
 )
 
@@ -190,4 +192,30 @@ func (a *Adapter) listOrderItems(ctx context.Context, orderIDs []int64) (map[int
 		items[orderID] = append(items[orderID], it)
 	}
 	return items, rows.Err()
+}
+
+// FindOrderByID หาคำสั่งซื้อจาก id พร้อมสินค้า ไม่พบคืน domain.ErrNotFound
+// ไม่ได้เช็กว่าเป็นของใคร (service เป็นคนเช็ก เพราะเป็นกฎของร้าน ไม่ใช่เรื่องของ SQL)
+func (a *Adapter) FindOrderByID(ctx context.Context, id int64) (domain.Order, error) {
+	var o domain.Order
+	err := a.ports.DB.QueryRow(ctx,
+		`SELECT id, user_id, status, total_satang, created_at FROM orders WHERE id = $1`, id,
+	).Scan(&o.ID, &o.UserID, &o.Status, &o.TotalSatang, &o.CreatedAt)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return domain.Order{}, domain.ErrNotFound
+	}
+	if err != nil {
+		return domain.Order{}, err
+	}
+	return a.withItems(ctx, o)
+}
+
+// withItems เติมสินค้าให้คำสั่งซื้อใบเดียว
+func (a *Adapter) withItems(ctx context.Context, o domain.Order) (domain.Order, error) {
+	items, err := a.listOrderItems(ctx, []int64{o.ID})
+	if err != nil {
+		return domain.Order{}, err
+	}
+	o.Items = items[o.ID]
+	return o, nil
 }

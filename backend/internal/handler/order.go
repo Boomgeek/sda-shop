@@ -50,3 +50,27 @@ func (a *Adapter) ListMyOrders(c *fiber.Ctx) error {
 	}
 	return c.JSON(fiber.Map{"data": orders})
 }
+
+// GetMyOrder GET /api/orders/:order_id → 200 {"data": order}
+// ไม่มีคำสั่งซื้อเลขนี้ → 400 · มีแต่เป็นของคนอื่น → 403
+func (a *Adapter) GetMyOrder(c *fiber.Ctx) error {
+	claims, ok := claimsFrom(c)
+	if !ok {
+		return WriteError(c, fiber.StatusUnauthorized, "unauthorized", "กรุณาเข้าสู่ระบบ")
+	}
+	id, err := c.ParamsInt("order_id")
+	if err != nil || id < 1 {
+		return WriteError(c, fiber.StatusBadRequest, "validation_error", "order_id ต้องเป็นตัวเลขตั้งแต่ 1 ขึ้นไป")
+	}
+
+	order, err := a.ports.ServiceLayer.GetMyOrder(c.UserContext(), claims.UserID, int64(id))
+	switch {
+	case errors.Is(err, service.ErrOrderNotFound):
+		return WriteError(c, fiber.StatusBadRequest, "validation_error", "ไม่พบคำสั่งซื้อเลขนี้")
+	case errors.Is(err, service.ErrOrderForbidden):
+		return WriteError(c, fiber.StatusForbidden, "forbidden", "คำสั่งซื้อนี้ไม่ใช่ของบัญชีนี้")
+	case err != nil:
+		return internalError(c, err)
+	}
+	return c.JSON(fiber.Map{"data": order})
+}

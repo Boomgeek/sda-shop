@@ -33,6 +33,7 @@ type HandlerPort interface {
 	RemoveCartItem(c *fiber.Ctx) error
 	CreateOrder(c *fiber.Ctx) error
 	ListMyOrders(c *fiber.Ctx) error
+	GetMyOrder(c *fiber.Ctx) error
 }
 
 // TokenPort ตรวจ token ได้ (auth.TokenMaker จาก kernel ทำได้)

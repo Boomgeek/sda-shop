@@ -34,6 +34,7 @@ func (a *Adapter) Mount(app *fiber.App) {
 	api.Delete("/cart/items/:product_id", RequireAuth(tokens), h.RemoveCartItem)
 
 	api.Post("/orders", RequireAuth(tokens), h.CreateOrder)
+	api.Get("/orders", RequireAuth(tokens), h.ListMyOrders)
 
 	admin := api.Group("/admin", RequireAuth(tokens), RequireRole("admin"))
 	admin.Get("/orders", h.ListAllOrders)

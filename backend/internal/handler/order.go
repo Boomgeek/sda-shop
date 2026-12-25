@@ -36,3 +36,17 @@ func (a *Adapter) CreateOrder(c *fiber.Ctx) error {
 	}
 	return c.Status(fiber.StatusCreated).JSON(fiber.Map{"data": order})
 }
+
+// ListMyOrders GET /api/orders → 200 {"data": [...]} เฉพาะของคนที่ login อยู่
+func (a *Adapter) ListMyOrders(c *fiber.Ctx) error {
+	claims, ok := claimsFrom(c)
+	if !ok {
+		return WriteError(c, fiber.StatusUnauthorized, "unauthorized", "กรุณาเข้าสู่ระบบ")
+	}
+
+	orders, err := a.ports.ServiceLayer.ListMyOrders(c.UserContext(), claims.UserID)
+	if err != nil {
+		return internalError(c, err)
+	}
+	return c.JSON(fiber.Map{"data": orders})
+}

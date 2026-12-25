@@ -18,6 +18,10 @@ auth:bearer {
   token: {{token}}
 }
 
+vars:pre-request {
+  orderId: 1
+}
+
 assert {
   res.status: eq 200
   res.body.data.id: eq {{orderId}}
@@ -25,11 +29,11 @@ assert {
 
 docs {
   ## GET /api/orders/:order_id
-
+  
   หน้ารายละเอียดคำสั่งซื้อ · private
-
+  
   ตอบ `200` พร้อมคำสั่งซื้อใบเดียว (รูปแบบเดียวกับ **12 · สั่งซื้อ**)
-
+  
   ```json
   {
     "data": {
@@ -48,11 +52,11 @@ docs {
     }
   }
   ```
-
+  
   `{{orderId}}` มาจาก script ของ **12 · สั่งซื้อ**
-
+  
   - ไม่มีคำสั่งซื้อนี้ → `400` `validation_error`
   - เป็นคำสั่งซื้อของคนอื่น → `403` `forbidden`
-
+  
   ตอนนี้ backend ยังไม่มีเส้นนี้ จึงได้ `404` และ assert ด้านบนไม่ผ่าน เป็นเรื่องปกติ เราจะเขียนให้ผ่านในโมดูล 5
 }

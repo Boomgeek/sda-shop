@@ -122,3 +122,72 @@ func (a *Adapter) CreateOrder(ctx context.Context, o domain.Order) (domain.Order
 	}
 	return o, nil
 }
+
+// ListOrdersByUser อ่านคำสั่งซื้อของผู้ใช้หนึ่งคน ใหม่สุดอยู่บน พร้อมสินค้าในแต่ละใบ
+func (a *Adapter) ListOrdersByUser(ctx context.Context, userID int64) ([]domain.Order, error) {
+	rows, err := a.ports.DB.Query(ctx,
+		`SELECT id, user_id, status, total_satang, created_at
+		 FROM orders
+		 WHERE user_id = $1
+		 ORDER BY created_at DESC, id DESC`, userID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	orders := []domain.Order{}
+	var ids []int64
+	for rows.Next() {
+		var o domain.Order
+		if err := rows.Scan(&o.ID, &o.UserID, &o.Status, &o.TotalSatang, &o.CreatedAt); err != nil {
+			return nil, err
+		}
+		ids = append(ids, o.ID)
+		orders = append(orders, o)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+
+	items, err := a.listOrderItems(ctx, ids)
+	if err != nil {
+		return nil, err
+	}
+	for i := range orders {
+		oId := orders[i].ID
+		orders[i].Items = items[oId]
+	}
+	return orders, nil
+}
+
+// listOrderItems อ่านสินค้าของหลายคำสั่งซื้อใน query เดียว (เลี่ยงปัญหา N+1)
+// คืน map จาก order id → สินค้าของใบนั้น ทุกใบที่ขอได้ slice เสมอ แม้จะว่าง
+func (a *Adapter) listOrderItems(ctx context.Context, orderIDs []int64) (map[int64][]domain.OrderItem, error) {
+	items := map[int64][]domain.OrderItem{}
+	for _, id := range orderIDs {
+		items[id] = []domain.OrderItem{}
+	}
+	if len(orderIDs) == 0 {
+		return items, nil
+	}
+
+	rows, err := a.ports.DB.Query(ctx,
+		`SELECT order_id, product_id, product_name, price_satang, quantity
+		 FROM order_items
+		 WHERE order_id = ANY($1)
+		 ORDER BY id`, orderIDs)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	for rows.Next() {
+		var orderID int64
+		var it domain.OrderItem
+		if err := rows.Scan(&orderID, &it.ProductID, &it.ProductName, &it.PriceSatang, &it.Quantity); err != nil {
+			return nil, err
+		}
+		items[orderID] = append(items[orderID], it)
+	}
+	return items, rows.Err()
+}

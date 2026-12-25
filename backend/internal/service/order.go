@@ -63,3 +63,8 @@ func (a *Adapter) CreateOrder(ctx context.Context, userID int64) (domain.Order, 
 	}
 	return created, err
 }
+
+// ListMyOrders คืนคำสั่งซื้อของผู้ใช้ที่ login อยู่ ใหม่สุดอยู่บน
+func (a *Adapter) ListMyOrders(ctx context.Context, userID int64) ([]domain.Order, error) {
+	return a.ports.StorageLayer.ListOrdersByUser(ctx, userID)
+}
